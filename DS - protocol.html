@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS Protocol — The Universal Data Science Playbook &amp; Plan Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1117; --surface:#141a23; --surface2:#1b2330; --line:#283347; --line2:#354257;
+  --text:#e9e4d8; --muted:#9ba4b5; --dim:#6d7686;
+  --amber:#f2b441; --teal:#45d3c2; --red:#ef6f6f; --green:#7fd47f; --blue:#6aa6ff; --violet:#b892ff; --pink:#ff8fb3;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+  --disp:'Fraunces',Georgia,'Times New Roman',serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.55;
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(242,180,65,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(69,211,194,.08), transparent 60%);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");z-index:0}
+a{color:var(--teal)}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:500;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.1}
+h3{font-size:1.25rem}
+code,pre,.mono{font-family:var(--mono)}
+code{background:rgba(255,255,255,.06);padding:.1em .4em;border-radius:6px;font-size:.88em;color:#ffd98a}
+pre{background:#0a0d12;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:.8rem;line-height:1.5;color:#d8dde8;margin:0}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#6d7686;font-style:italic}pre .f{color:#82aaff}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:54px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{font-family:var(--mono);font-size:.8rem;color:var(--amber);letter-spacing:.08em;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.82rem;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--text);border-color:var(--amber)}
+/* hero */
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:.98;font-weight:400;font-variation-settings:"SOFT" 40}
+.hero h1 em{font-style:italic;color:var(--amber)}
+.kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:16px}
+.lede{font-size:1.08rem;color:var(--muted);max-width:56ch;margin-top:18px}
+.lede b{color:var(--text);font-weight:500}
+.ring{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:26;stroke-linecap:butt;transition:stroke-width .25s}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .lbl .big{font-family:var(--disp);font-size:1.5rem;font-style:italic}
+.ring .lbl .sm{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-top:14px;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:26px;flex-wrap:wrap}
+.sec-head .num{font-family:var(--mono);color:var(--amber);font-size:.8rem;letter-spacing:.14em}
+.sec-head p{margin:6px 0 0;color:var(--muted);max-width:70ch;flex-basis:100%}
+/* pipeline map */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,background .15s;min-height:92px}
+.node:hover{transform:translateY(-2px);border-color:var(--line2);background:var(--surface2)}
+.node.active{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 12px 30px -14px var(--pc)}
+.node .n{font-family:var(--mono);font-size:.68rem;color:var(--pc);letter-spacing:.1em}
+.node .t{font-family:var(--disp);font-size:1.05rem;margin-top:4px;line-height:1.15}
+.node .s{font-size:.74rem;color:var(--muted);margin-top:4px}
+.node::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:12px 12px 0 0;background:var(--pc);opacity:.85}
+.detail{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:none;animation:fade .25s}
+.detail.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.detail h3{font-size:1.6rem;color:var(--pc)}
+.detail .tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.dblock h4{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.dblock ul{margin:0;padding-left:18px}
+.dblock li{margin:4px 0;font-size:.93rem}
+.dblock.rules h4{color:var(--amber)} .dblock.avoid h4{color:var(--red)} .dblock.why h4{color:var(--teal)}
+.dblock.code{grid-column:1/-1}
+/* builder */
+.builder{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:sticky;top:70px}
+.q{margin-bottom:18px}
+.q label.qt{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts input{display:none}
+.opts label{border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:.83rem;cursor:pointer;color:var(--muted);transition:all .15s;background:transparent}
+.opts label:hover{color:var(--text);border-color:var(--muted)}
+.opts input:checked+label{background:var(--amber);color:#1a1305;border-color:var(--amber);font-weight:500}
+.q.hidden{display:none}
+.btn{background:var(--amber);color:#1a1305;border:0;border-radius:10px;padding:12px 18px;font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-weight:600;width:100%;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2);width:auto}
+.plan{min-height:300px}
+.plan .empty{border:1px dashed var(--line2);border-radius:var(--r);padding:40px;text-align:center;color:var(--dim);font-family:var(--mono);font-size:.8rem;letter-spacing:.08em}
+.plan-head{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:14px}
+.plan-head h3{font-size:1.7rem;color:var(--amber)}
+.plan-head .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.plan-head .meta div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plan-head .meta b{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+.plan-head .meta span{font-size:.9rem}
+.plan-actions{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.step{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:10px}
+.step .sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.step .sh .n{font-family:var(--mono);color:var(--pc);font-size:.7rem;letter-spacing:.12em}
+.step .sh h4{font-family:var(--disp);font-size:1.15rem}
+.step ul{margin:8px 0 0;padding-left:0;list-style:none}
+.step li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px dashed rgba(255,255,255,.06);font-size:.92rem}
+.step li:first-child{border-top:0}
+.step li input{margin-top:4px;accent-color:var(--amber);flex:none}
+.step li.done{color:var(--dim);text-decoration:line-through}
+.step .note{font-size:.8rem;color:var(--teal);margin-top:8px;font-family:var(--mono)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pick .box{border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--surface)}
+.pick .box h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.pick .use h4{color:var(--green)}.pick .no h4{color:var(--red)}
+.pick ul{margin:0;padding-left:18px;font-size:.9rem}.pick li{margin:4px 0}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));width:0;transition:width .3s}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tbl th{font-family:var(--mono);font-weight:500;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 14px;background:rgba(0,0,0,.25);border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:500;color:var(--text)}
+.tbl .ok{color:var(--green)}.tbl .no{color:var(--red)}
+.tblwrap{overflow-x:auto;border-radius:var(--r)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:transparent;border:1px solid var(--line2);color:var(--muted);padding:8px 14px;border-radius:999px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;cursor:pointer}
+.tabs button.on{background:var(--teal);color:#062420;border-color:var(--teal);font-weight:600}
+.tabpane{display:none}.tabpane.on{display:block;animation:fade .2s}
+/* rules */
+.laws{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;counter-reset:law}
+.law{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px 62px;position:relative}
+.law::before{counter-increment:law;content:counter(law,decimal-leading-zero);position:absolute;left:16px;top:14px;font-family:var(--disp);font-size:1.8rem;color:var(--amber);font-style:italic;opacity:.9}
+.law h4{font-size:1.05rem;margin-bottom:6px}
+.law p{margin:0;font-size:.88rem;color:var(--muted)}
+.law p b{color:var(--text);font-weight:500}
+/* rubric */
+.rubric{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rb{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.rb input{margin-top:4px;accent-color:var(--teal)}
+.rb b{display:block;font-weight:500}
+.rb span{font-size:.84rem;color:var(--muted)}
+.score{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.score .big{font-family:var(--disp);font-size:2.6rem;color:var(--amber);line-height:1}
+.score .v{color:var(--muted);font-size:.9rem}
+/* glossary */
+.search{width:100%;background:var(--surface);border:1px solid var(--line2);color:var(--text);padding:12px 14px;border-radius:10px;font-family:var(--mono);font-size:.85rem;margin-bottom:14px}
+.search:focus{outline:none;border-color:var(--amber)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.term b{display:block;font-family:var(--mono);font-size:.8rem;color:var(--teal);margin-bottom:4px}
+.term span{font-size:.86rem;color:var(--muted)}
+.term i{display:inline-block;font-style:normal;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-left:6px}
+/* skeleton */
+.cells{display:grid;gap:6px}
+.cell{display:grid;grid-template-columns:70px 1fr;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;align-items:start}
+.cell .ci{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
+.cell .cb{font-size:.9rem}.cell .cb code{font-size:.78rem}
+.foot{padding:40px 0;color:var(--dim);font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--amber);color:#1a1305;padding:10px 18px;border-radius:999px;font-family:var(--mono);font-size:.75rem;opacity:0;transition:all .25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding:40px 0 28px}
+  .ring{max-width:260px}
+  .pipe{grid-template-columns:repeat(3,1fr)}
+  .builder{grid-template-columns:1fr}
+  .qcard{position:static}
+  .dgrid,.pick,.rubric{grid-template-columns:1fr}
+}
+@media (max-width:540px){.pipe{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <span class="brand">DS·PROTOCOL</span>
+  <a href="#map">Map</a><a href="#builder">Plan Builder</a><a href="#decide">Decision Rules</a><a href="#laws">Laws</a><a href="#rubric">Self-Review</a><a href="#skeleton">Notebook Order</a><a href="#glossary">Glossary</a>
+</div></nav>
+
+<header class="wrap hero">
+  <div>
+    <div class="kicker">Universal operating procedure · tabular data science</div>
+    <h1>You have data.<br>Now <em>this</em> is the order.</h1>
+    <p class="lede">Techniques you already know. What this page fixes is the <b>sequence</b>, the <b>decision rules</b> at each step, and the <b>stop conditions</b> — so "import libraries, look at the data, get stuck" becomes a protocol you can run on any dataset.</p>
+    <p class="lede" style="margin-top:10px;font-size:.92rem">Start with the map. Then answer 7 questions in the Plan Builder and it writes your project checklist, model ladder, metric, split strategy, and a code skeleton.</p>
+  </div>
+  <div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120">
+        <circle r="47" cx="60" cy="60" stroke="#45d3c2" stroke-dasharray="59 236.2" stroke-dashoffset="0"/>
+        <circle r="47" cx="60" cy="60" stroke="#6aa6ff" stroke-dasharray="59 236.2" stroke-dashoffset="-59"/>
+        <circle r="47" cx="60" cy="60" stroke="#b892ff" stroke-dasharray="59 236.2" stroke-dashoffset="-118"/>
+        <circle r="47" cx="60" cy="60" stroke="#f2b441" stroke-dasharray="59 236.2" stroke-dashoffset="-177"/>
+        <circle r="47" cx="60" cy="60" stroke="#ff8fb3" stroke-dasharray="59 236.2" stroke-dashoffset="-236"/>
+      </svg>
+      <div class="lbl"><div class="big">The Loop</div><div class="sm">5 macro-phases · 12 steps</div></div>
+    </div>
+    <div class="legend">
+      <span style="--c:#45d3c2">1 UNDERSTAND</span><span style="--c:#6aa6ff">2 PREPARE</span><span style="--c:#b892ff">3 MODEL</span><span style="--c:#f2b441">4 EVALUATE</span><span style="--c:#ff8fb3">5 COMMUNICATE</span>
+    </div>
+  </div>
+</header>
+
+<section id="map"><div class="wrap">
+  <div class="sec-head"><span class="num">01 / THE MAP</span><h2>Twelve steps. Always in this order.</h2>
+  <p>Tap any step to see what it is, why it exists, how to do it, the rules, what to avoid, and the code shape. Steps 0–4 are about understanding. Step 5 (Split) is the wall: nothing that <em>learns</em> from data happens before it.</p></div>
+  <div class="pipe" id="pipe"></div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section id="builder"><div class="wrap">
+  <div class="sec-head"><span class="num">02 / PLAN BUILDER</span><h2>Answer 7 questions. Get your protocol.</h2>
+  <p>This is the interactive planner. It reads your dataset situation and generates: an ordered checklist, the correct target/split strategy, a model ladder (start simple → escalate), the one metric that matters, and a runnable code skeleton. Everything is checkable and exportable.</p></div>
+  <div class="builder">
+    <div class="qcard" id="qcard">
+      <div class="q">
+        <label class="qt">1 · What are you predicting / doing?</label>
+        <div class="opts" data-q="task">
+          <input type="radio" name="task" id="t_num" value="reg"><label for="t_num">A number</label>
+          <input type="radio" name="task" id="t_cat" value="clf"><label for="t_cat">A category / yes-no</label>
+          <input type="radio" name="task" id="t_grp" value="clu"><label for="t_grp">Find groups (no label)</label>
+          <input type="radio" name="task" id="t_rel" value="stat"><label for="t_rel">Explain a relationship</label>
+        </div>
+      </div>
+      <div class="q hidden" data-need="task=clf">
+        <label class="qt">2 · Class balance</label>
+        <div class="opts" data-q="balance">
+          <input type="radio" name="balance" id="b_bal" value="bal"><label for="b_bal">Roughly even</label>
+          <input type="radio" name="balance" id="b_imb" value="imb"><label for="b_imb">Rare positive (&lt;20%)</label>
+          <input type="radio" name="balance" id="b_unk" value="unk"><label for="b_unk">Don't know yet</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="qt">3 · How many rows?</label>
+        <div class="opts" data-q="rows">
+          <input type="radio" name="rows" id="r_s" value="small"><label for="r_s">&lt; 1k</label>
+          <input type="radio" name="rows" id="r_m" value="mid"><label for="r_m">1k – 100k</label>
+          <input type="radio" name="rows" id="r_l" value="big"><label for="r_l">&gt; 100k</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="qt">4 · Column types present</label>
+        <div class="opts" data-q="cols">
+          <input type="checkbox" name="cols" id="c_num" value="num"><label for="c_num">Numeric</label>
+          <input type="checkbox" name="cols" id="c_cat" value="cat"><label for="c_cat">Categorical</label>
+          <input type="checkbox" name="cols" id="c_txt" value="txt"><label for="c_txt">Text</label>
+          <input type="checkbox" name="cols" id="c_dt" value="dt"><label for="c_dt">Dates</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="qt">5 · Missing values?</label>
+        <div class="opts" data-q="miss">
+          <input type="radio" name="miss" id="m_no" value="none"><label for="m_no">Almost none</label>
+          <input type="radio" name="miss" id="m_some" value="some"><label for="m_some">Some (&lt;30%)</label>
+          <input type="radio" name="miss" id="m_lot" value="lots"><label for="m_lot">A lot / don't know</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="qt">6 · Is there a time order?</label>
+        <div class="opts" data-q="time">
+          <input type="radio" name="time" id="ti_no" value="no"><label for="ti_no">No — rows independent</label>
+          <input type="radio" name="time" id="ti_yes" value="yes"><label for="ti_yes">Yes — time matters</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="qt">7 · What matters most?</label>
+        <div class="opts" data-q="goal">
+          <input type="radio" name="goal" id="g_acc" value="acc"><label for="g_acc">Best accuracy</label>
+          <input type="radio" name="goal" id="g_exp" value="exp"><label for="g_exp">Explainability</label>
+          <input type="radio" name="goal" id="g_fast" value="fast"><label for="g_fast">Speed / simplicity</label>
+        </div>
+      </div>
+      <button class="btn" id="gen">Generate my plan ▸</button>
+      <div class="progress"><i id="qprog"></i></div>
+    </div>
+    <div class="plan" id="plan">
+      <div class="empty">▚ Your generated protocol appears here.<br>Answer at least Q1, Q3, Q7 and hit generate.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="decide"><div class="wrap">
+  <div class="sec-head"><span class="num">03 / DECISION RULES</span><h2>What to choose. What to avoid.</h2>
+  <p>The reference tables. When two techniques compete, these tell you which one and why — the missing "rules" you asked for.</p></div>
+  <div class="tabs" id="dtabs">
+    <button class="on" data-t="models">Model picker</button>
+    <button data-t="metric">Metric picker</button>
+    <button data-t="prep">Preprocessing</button>
+    <button data-t="split">Splitting</button>
+    <button data-t="missing">Missing &amp; outliers</button>
+    <button data-t="encode">Encoding &amp; scaling</button>
+  </div>
+  <div class="tabpane on" id="p_models"></div>
+  <div class="tabpane" id="p_metric"></div>
+  <div class="tabpane" id="p_prep"></div>
+  <div class="tabpane" id="p_split"></div>
+  <div class="tabpane" id="p_missing"></div>
+  <div class="tabpane" id="p_encode"></div>
+</div></section>
+
+<section id="laws"><div class="wrap">
+  <div class="sec-head"><span class="num">04 / THE LAWS</span><h2>Universal rules that never change.</h2>
+  <p>Dataset-independent. Break one and the project is quietly wrong even when the code runs.</p></div>
+  <div class="laws" id="laws"></div>
+</div></section>
+
+<section id="rubric"><div class="wrap">
+  <div class="sec-head"><span class="num">05 / SELF-REVIEW</span><h2>Is this project actually done?</h2>
+  <p>Check each box honestly. The score tells you whether it's portfolio-ready or still a course exercise.</p></div>
+  <div class="rubric" id="rubric"></div>
+  <div class="score"><div class="big" id="scoreN">0<span style="font-size:1.2rem;color:var(--muted)">/14</span></div>
+    <div class="v" id="scoreV">Tick boxes as you verify them.</div></div>
+</div></section>
+
+<section id="skeleton"><div class="wrap">
+  <div class="sec-head"><span class="num">06 / NOTEBOOK ORDER</span><h2>The cell-by-cell skeleton.</h2>
+  <p>Every notebook, same spine. Copy this order into a fresh notebook and you'll never get stuck at "now what."</p></div>
+  <div class="cells" id="cells"></div>
+  <div class="plan-actions" style="margin-top:14px"><button class="btn ghost" id="copySkel">⧉ Copy skeleton as code</button></div>
+</div></section>
+
+<section id="glossary"><div class="wrap">
+  <div class="sec-head"><span class="num">07 / GLOSSARY</span><h2>Plain-language definitions.</h2>
+  <p>What each thing <em>is</em>, in one line — search to filter.</p></div>
+  <input class="search" id="glsearch" placeholder="search: split, ols, roc, leakage, scaling…">
+  <div class="gl" id="gl"></div>
+</div></section>
+
+<div class="foot wrap">DS·PROTOCOL — built as a personal operating procedure. Simple model first, one metric, split before you touch anything. Everything else is detail.</div>
+<div class="toast" id="toast">copied</div>
+<script>
+/* ---------- 01 PIPELINE MAP ---------- */
+const P=['#45d3c2','#45d3c2','#45d3c2','#6aa6ff','#6aa6ff','#b892ff','#b892ff','#b892ff','#f2b441','#f2b441','#ff8fb3','#ff8fb3'];
+const STEPS=[
+{n:'00',t:'Frame',s:'Question + target',c:0,
+ what:'Write one sentence: what am I predicting or explaining, and what does one row represent?',
+ why:'Everything downstream (metric, split, model) is decided by the question. No question = no project, just plots.',
+ how:['State target variable y and unit of a row.','Decide: regression, classification, clustering, or inference?','Define what "good" means as a number before modeling.'],
+ rules:['Pick the metric NOW, not after modeling.','Confirm the target is actually in the data and measurable.'],
+ avoid:['Starting to code before you can say the goal in one sentence.','Letting the data decide the question for you.'],
+ code:`# Goal: predict <y> for each <row unit>\n# Task: classification | Metric: ROC-AUC (imbalanced)\n# One row = one customer-month`},
+{n:'01',t:'Load',s:'Import + first look',c:1,
+ what:'Read the data in and look at raw shape, types, and the first rows.',
+ why:'Catches wrong delimiters, bad dtypes, and "42 columns not 12" before they poison everything.',
+ how:['df = pd.read_csv(...) then df.shape, df.head().','df.info() for dtypes and non-null counts.','df.describe(include="all") for ranges + cardinality.'],
+ rules:['Always check shape + dtypes in the first 3 cells.','Fix dtypes here (dates→datetime, ids→string).'],
+ avoid:['Assuming numbers are numeric — IDs and zip codes are categories.','Skipping straight to plots before info().'],
+ code:`df = pd.read_csv("data.csv")\nprint(df.shape)\ndf.info()\ndf.describe(include="all").T`},
+{n:'02',t:'Explore',s:'EDA — understand',c:2,
+ what:'Univariate then bivariate exploration: distributions, target balance, correlations, relationships to y.',
+ why:'This is where hypotheses come from. You cannot choose features or models you have not looked at.',
+ how:['Distribution of y (histogram / value_counts).','Each feature vs y (boxplots, group means).','Correlation heatmap for numeric; cardinality for categorical.'],
+ rules:['Look at the TARGET distribution first — it sets the metric + balance strategy.','EDA is read-only. You are learning, not changing.'],
+ avoid:['Computing stats on the whole dataset that leak into modeling later.','Endless plotting with no written takeaway per plot.'],
+ code:`df["y"].value_counts(normalize=True)   # balance\ndf.corr(numeric_only=True)["y"].sort_values()\nsns.boxplot(data=df, x="y", y="feature")`},
+{n:'03',t:'Clean',s:'Fix quality',c:3,
+ what:'Handle missing values, duplicates, impossible values, and obvious errors — the decisions, not yet the fitting.',
+ why:'Garbage in, garbage out. But HOW you clean must be split-safe (see step 5).',
+ how:['Drop exact duplicates.','Decide imputation strategy per column (median / mode / flag).','Cap or investigate impossible values (age = 300).'],
+ rules:['Decide the STRATEGY here; APPLY it inside the pipeline after split.','Add a "was_missing" flag when missingness is informative.'],
+ avoid:['Imputing with the mean of the FULL dataset (leakage).','Dropping rows blindly — you may delete the signal.'],
+ code:`df = df.drop_duplicates()\n# strategy only: num→median, cat→"Missing"\n# applied later via ColumnTransformer, post-split`},
+{n:'04',t:'Engineer',s:'Features',c:4,
+ what:'Create/transform features: ratios, date parts, interactions, binning, domain variables.',
+ why:'Good features beat fancy models. This is where domain knowledge pays.',
+ how:['Extract date parts (month, dayofweek) from datetimes.','Ratios/aggregates that encode domain logic.','Reduce high-cardinality categories to top-N + "Other".'],
+ rules:['Any transform that LEARNS from data (target stats, scalers) goes in the pipeline, post-split.','Keep raw + engineered so you can ablate.'],
+ avoid:['Using the target to build a feature, then predicting that target (leakage).','Creating 500 features you never test.'],
+ code:`df["signup_month"] = df["signup"].dt.month\ndf["spend_per_visit"] = df["spend"]/df["visits"]`},
+{n:'05',t:'SPLIT',s:'The wall ⛔',c:5,
+ what:'Divide into train / (validation) / test BEFORE any learning-based transform.',
+ why:'The single most important line. The test set must simulate data you have never seen. Touch it early and every metric is a lie.',
+ how:['Random split for independent rows (stratify on y for classification).','Time-based split if there is time order (no shuffling).','Hold test aside; use CV on train for tuning.'],
+ rules:['Fit scalers/imputers/encoders on TRAIN ONLY, then transform test.','Stratify classification splits. Never shuffle time series.','Look at the test set exactly once, at the very end.'],
+ avoid:['Scaling/imputing before splitting — classic leakage.','Tuning against the test set.'],
+ code:`from sklearn.model_selection import train_test_split\nXtr,Xte,ytr,yte = train_test_split(\n  X,y,test_size=.2,stratify=y,random_state=42)`},
+{n:'06',t:'Preprocess',s:'In a pipeline',c:6,
+ what:'Impute → encode → scale, wired into ONE pipeline that fits on train only.',
+ why:'A pipeline makes leakage almost impossible and makes the whole thing reproducible + deployable.',
+ how:['ColumnTransformer: numeric branch (impute+scale), categorical branch (impute+encode).','Wrap transformer + model in a single Pipeline.','fit on train, it auto-applies to any new data.'],
+ rules:['One pipeline object = preprocessing + model.','Scale only for distance/linear models; trees do not need it.'],
+ avoid:['Manually transforming test with train-fitted steps by hand (error-prone).','Different preprocessing for train vs test.'],
+ code:`pre = ColumnTransformer([\n ("num",Pipeline([("i",SimpleImputer(strategy="median")),("s",StandardScaler())]),num),\n ("cat",Pipeline([("i",SimpleImputer(strategy="most_frequent")),("o",OneHotEncoder(handle_unknown="ignore"))]),cat)])`},
+{n:'07',t:'Baseline',s:'Dumb model first',c:7,
+ what:'Fit the simplest possible model + a naive baseline (mean / majority class).',
+ why:'Your fancy model must beat "predict the average." Baseline is the ruler for every later number.',
+ how:['DummyRegressor/DummyClassifier for the floor.','Then Linear/Logistic Regression as the real baseline.','Record the metric. This is your bar.'],
+ rules:['ALWAYS run a baseline before anything complex.','If the simple model is good enough — ship it.'],
+ avoid:['Jumping to XGBoost with no reference point.','Reporting a number with nothing to compare it to.'],
+ code:`from sklearn.dummy import DummyClassifier\nDummyClassifier(strategy="most_frequent").fit(Xtr,ytr).score(Xte,yte)\n# then LogisticRegression as real baseline`},
+{n:'08',t:'Model+Tune',s:'Escalate',c:8,
+ what:'Try stronger models, tune hyperparameters with cross-validation on the TRAIN set.',
+ why:'Only now — once you have a bar and a leak-proof pipeline — is complexity justified.',
+ how:['Ladder: linear → tree → random forest → gradient boosting.','GridSearchCV / RandomizedSearchCV with cv folds on train.','Compare CV scores, not single-split scores.'],
+ rules:['Tune with CV on train; test stays untouched.','Prefer the simplest model within noise of the best.'],
+ avoid:['Tuning on the test set.','Chasing 0.1% gains that vanish on new data.'],
+ code:`from sklearn.model_selection import GridSearchCV\ngs = GridSearchCV(Pipeline([("pre",pre),("m",RandomForestClassifier())]),\n  {"m__max_depth":[4,8,None]}, cv=5, scoring="roc_auc")\ngs.fit(Xtr,ytr)`},
+{n:'09',t:'Evaluate',s:'On held-out test',c:9,
+ what:'Run the ONE chosen model on the test set. Report the metric + the right diagnostic plots.',
+ why:'This is the honest number — the only estimate of real-world performance.',
+ how:['Predict on test, compute the metric you chose in step 0.','Classification: confusion matrix, ROC/PR curve.','Regression: residual plot, predicted vs actual.'],
+ rules:['Touch the test set once, here.','Report against the baseline, with the metric you committed to.'],
+ avoid:['Going back to tune after seeing test results (that leaks the test set).','Reporting only accuracy on imbalanced data.'],
+ code:`from sklearn.metrics import classification_report, RocCurveDisplay\np = gs.predict(Xte)\nprint(classification_report(yte,p))\nRocCurveDisplay.from_estimator(gs,Xte,yte)`},
+{n:'10',t:'Interpret',s:'Why + trust',c:10,
+ what:'Explain what drove predictions and where the model fails.',
+ why:'A number nobody understands does not get used. Interpretation turns a model into a decision.',
+ how:['Coefficients (linear) or feature importance / SHAP (trees).','Error analysis: which rows are wrong, and why?','Sanity-check top features against domain sense.'],
+ rules:['Tie every top feature back to the business/domain story.','Report limitations honestly.'],
+ avoid:['Claiming causation from a predictive model.','Ignoring that the model may just have found a proxy/leak.'],
+ code:`import pandas as pd\npd.Series(model.feature_importances_, index=feat).sort_values().tail(10)\n# or shap.summary_plot(...)`},
+{n:'11',t:'Communicate',s:'Ship the story',c:11,
+ what:'Turn it into a README / dashboard / notebook narrative aimed at a reader, not yourself.',
+ why:'For a portfolio, the write-up IS the product. A recruiter reads the story, not your loops.',
+ how:['README: problem → data → approach → result vs baseline → limits.','Lead with the headline number + one chart.','Clean the notebook: markdown between steps, no dead cells.'],
+ rules:['State the result as "X vs baseline Y, measured by Z."','One chart that a non-DS person understands.'],
+ avoid:['Shipping a raw notebook with no narrative.','Burying the result under 40 cells of exploration.'],
+ code:`# README.md\n## Result\nROC-AUC 0.84 vs 0.50 baseline on held-out test.\nTop drivers: tenure, contract type, monthly charges.`}
+];
+const pipe=document.getElementById('pipe'),detail=document.getElementById('detail');
+STEPS.forEach((s,i)=>{const d=document.createElement('div');d.className='node';d.style.setProperty('--pc',P[i]);
+ d.innerHTML=`<div class="n">STEP ${s.n}</div><div class="t">${s.t}</div><div class="s">${s.s}</div>`;
+ d.onclick=()=>showStep(i,d);pipe.appendChild(d);});
+function showStep(i,el){document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));el.classList.add('active');
+ const s=STEPS[i];detail.style.setProperty('--pc',P[i]);
+ detail.innerHTML=`<div class="tag">STEP ${s.n} · phase ${['understand','understand','understand','prepare','prepare','the wall','model','model','model','evaluate','communicate','communicate'][i]}</div>
+ <h3>${s.t}</h3><p style="color:var(--muted);margin:6px 0 0">${s.what}</p>
+ <div class="dgrid">
+  <div class="dblock why"><h4>Why it exists</h4><p style="margin:0;font-size:.93rem">${s.why}</p></div>
+  <div class="dblock"><h4>How to do it</h4><ul>${s.how.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="dblock rules"><h4>✓ Rules</h4><ul>${s.rules.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="dblock avoid"><h4>✕ Avoid</h4><ul>${s.avoid.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="dblock code"><h4 style="color:var(--muted)">Code shape</h4><pre>${s.code.replace(/</g,'&lt;')}</pre></div>
+ </div>`;detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'nearest'});}
+showStep(5,pipe.children[5]);
+
+/* ---------- 02 PLAN BUILDER ---------- */
+const state={};
+document.querySelectorAll('#qcard input').forEach(inp=>inp.addEventListener('change',()=>{
+  const q=inp.name;
+  if(inp.type==='checkbox'){state[q]=[...document.querySelectorAll(`input[name=${q}]:checked`)].map(x=>x.value);}
+  else state[q]=inp.value;
+  document.querySelectorAll('.q[data-need]').forEach(el=>{
+    const [k,v]=el.dataset.need.split('=');el.classList.toggle('hidden',state[k]!==v);});
+  const answered=['task','rows','goal','cols','miss','time'].filter(k=>state[k]&&state[k].length).length;
+  document.getElementById('qprog').style.width=Math.min(100,answered/6*100)+'%';
+}));
+document.getElementById('gen').onclick=buildPlan;
+
+function buildPlan(){
+  const t=state.task, rows=state.rows, goal=state.goal, cols=state.cols||[], miss=state.miss, time=state.time, bal=state.balance;
+  if(!t){flash('Pick Q1 first');return;}
+  const taskName={reg:'Regression (predict a number)',clf:'Classification (predict a category)',clu:'Clustering (find groups)',stat:'Statistical inference (explain a relationship)'}[t];
+  // metric
+  let metric;
+  if(t==='reg') metric = goal==='exp' ? 'MAE (interpretable, robust)' : 'RMSE (penalises big misses) + report R²';
+  else if(t==='clf') metric = (bal==='imb') ? 'ROC-AUC + PR-AUC + recall (accuracy is misleading here)' : 'F1 + ROC-AUC (report accuracy too)';
+  else if(t==='clu') metric = 'Silhouette score + does the grouping make domain sense';
+  else metric = 'p-values + confidence intervals + effect size (R²), check assumptions';
+  // split
+  let split;
+  if(t==='clu') split='No train/test needed for pure clustering — but hold out a sample to sanity-check stability.';
+  else if(t==='stat') split='Usually use ALL data for inference (no test split); focus on assumptions, not held-out accuracy.';
+  else if(time==='yes') split='TIME-BASED split — train on the past, test on the most recent slice. Never shuffle.';
+  else split = t==='clf' ? 'Random split, test_size=0.2, stratify=y. Use 5-fold CV on train for tuning.' : 'Random split, test_size=0.2. Use 5-fold CV on train for tuning.';
+  // model ladder
+  let ladder=[];
+  if(t==='reg'){ladder=['DummyRegressor (mean) — the floor','Linear Regression / OLS — real baseline + interpretable'];
+    if(goal!=='fast') ladder.push('Ridge/Lasso — if many features or multicollinearity','Random Forest Regressor','Gradient Boosting (XGBoost/LightGBM) — if accuracy is the goal');}
+  else if(t==='clf'){ladder=['DummyClassifier (majority) — the floor','Logistic Regression — real baseline + interpretable'];
+    if(goal!=='fast') ladder.push('Random Forest Classifier','Gradient Boosting (XGBoost/LightGBM)');
+    if(bal==='imb') ladder.push('Add class_weight="balanced" or resampling (SMOTE) — tune threshold, not just model');}
+  else if(t==='clu'){ladder=['Scale features first (mandatory for distance methods)','K-Means — start here, pick k via elbow + silhouette','Hierarchical or DBSCAN — if clusters are non-spherical / unknown count'];}
+  else{ladder=['OLS (statsmodels) — read the summary table','Check assumptions: linearity, normality of residuals, homoscedasticity, no strong multicollinearity (VIF)','Add controls / interaction terms guided by domain, not by p-hacking'];}
+  if(goal==='exp' && (t==='reg'||t==='clf')) ladder.push('★ Since you chose explainability: prefer the linear model unless trees are clearly better.');
+  // steps checklist
+  const steps=[];
+  steps.push(['Frame',['Write the goal in one sentence + define one row.',`Lock the metric now: <b>${metric}</b>.`]]);
+  steps.push(['Load & inspect',['read_csv → shape, head, info, describe.','Fix dtypes: dates→datetime, IDs→string.']]);
+  const eda=['Plot the TARGET distribution first.','Each feature vs target (boxplot / group-mean / corr).'];
+  if(cols.includes('cat')) eda.push('value_counts on categoricals — check cardinality.');
+  if(cols.includes('dt')) eda.push('Parse dates; plot target over time.');
+  steps.push(['Explore (EDA, read-only)',eda]);
+  const clean=[];
+  if(miss==='none') clean.push('Confirm missingness is truly near-zero, then move on.');
+  else clean.push(`Missing = <b>${miss}</b>: decide strategy per column (median/mode/flag) — apply AFTER split.`);
+  clean.push('Drop exact duplicates; cap impossible values.');
+  if(cols.includes('cat')) clean.push('Plan encoding for categoricals (see below).');
+  steps.push(['Clean (decide, don\'t fit)',clean]);
+  const eng=[];
+  if(cols.includes('dt')) eng.push('Extract month / dayofweek / is_weekend from dates.');
+  if(cols.includes('num')) eng.push('Domain ratios & aggregates from numeric columns.');
+  if(cols.includes('txt')) eng.push('Text → TF-IDF or simple counts (fit inside pipeline, post-split).');
+  eng.push('Collapse rare categories into "Other".');
+  steps.push(['Engineer features',eng]);
+  steps.push(['⛔ SPLIT — the wall',[split,'From here on, TEST is sealed until step Evaluate.']]);
+  const prep=[];
+  if(cols.includes('num')) prep.push('Numeric branch: SimpleImputer(median) '+((t==='clu'||t==='stat'||goal==='exp'||ladder.join().includes('Linear')||ladder.join().includes('Logistic')||t==='clu')?'+ StandardScaler':'+ scale ONLY if using linear/distance models'));
+  if(cols.includes('cat')) prep.push('Categorical branch: SimpleImputer(most_frequent) + OneHotEncoder(handle_unknown="ignore").');
+  prep.push('Wrap everything in ONE Pipeline(pre → model). Fit on train only.');
+  steps.push(['Preprocess in a pipeline',prep]);
+  steps.push(['Baseline',['Dummy model for the floor.', (t==='reg'?'Linear Regression':t==='clf'?'Logistic Regression':t==='clu'?'K-Means with a guessed k':'OLS summary')+' as the real baseline. Record the number.']]);
+  if(t!=='stat') steps.push(['Model & tune (CV on train)',['Climb the ladder below.','GridSearchCV/RandomizedSearchCV, cv=5, scoring = your metric.','Compare CV scores; pick simplest within noise of best.']]);
+  steps.push(['Evaluate',[ (t==='stat'?'Read coefficients, CIs, p-values; verify assumptions.':t==='clu'?'Silhouette + visualise clusters (PCA/2D). Do they mean something?':'Run the ONE model on TEST. Compute your metric vs baseline.'), (t==='clf'?'Confusion matrix + ROC/PR curve.':t==='reg'?'Residual plot + predicted-vs-actual.':'') ].filter(Boolean)]);
+  steps.push(['Interpret',[ (t==='stat'||goal==='exp')?'Coefficients with signs + magnitude, tied to domain.':'Feature importance / SHAP; error analysis on wrong rows.','Sanity-check top drivers. Watch for leakage disguised as a great feature.']]);
+  steps.push(['Communicate',['README: problem → data → approach → result vs baseline → limits.','Headline number + one clear chart. Clean the notebook.']]);
+
+  // pick box
+  let use=[],no=[];
+  if(t==='clf'&&bal==='imb'){use=['ROC-AUC / PR-AUC / recall','class_weight="balanced" or SMOTE','Threshold tuning'];no=['Plain accuracy','Ignoring the minority class'];}
+  else if(t==='clf'){use=['F1 + ROC-AUC','Stratified split','Logistic baseline'];no=['Accuracy alone if classes drift','Unstratified split'];}
+  else if(t==='reg'){use=['RMSE/MAE + R²','Residual plots','Linear baseline'];no=['R² as the only number','Ignoring residual patterns'];}
+  else if(t==='clu'){use=['Feature scaling','Silhouette + elbow','PCA to visualise'];no=['Clustering unscaled data','Assuming k without testing','Trusting clusters with no domain meaning'];}
+  else{use=['statsmodels OLS summary','Assumption checks + VIF','Confidence intervals'];no=['Reading p-values without checking assumptions','Claiming causation from observational data','p-hacking features']}
+  if(rows==='big'){use.push('LightGBM / SGD (scale to size)');no.push('Tiny-data tricks like LOOCV');}
+  if(rows==='small'){use.push('Cross-validation (small test set is noisy)','Simpler models / regularisation');no.push('Deep nets on <1k rows');}
+  if(goal==='exp'){no.push('Black-box stacking when a linear model is within noise');}
+
+  const el=document.getElementById('plan');
+  el.innerHTML=`
+  <div class="plan-head">
+    <div class="tag" style="font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;color:var(--teal);text-transform:uppercase">Generated protocol</div>
+    <h3>${taskName}</h3>
+    <div class="meta">
+      <div><b>Metric to commit to</b><span>${metric}</span></div>
+      <div><b>Split strategy</b><span>${split}</span></div>
+      <div><b>Rows</b><span>${({small:'<1k — CV, keep it simple',mid:'1k–100k — standard',big:'>100k — scalable models'})[rows]||'—'}</span></div>
+      <div><b>Priority</b><span>${({acc:'Accuracy',exp:'Explainability',fast:'Speed/simplicity'})[goal]||'—'}</span></div>
+    </div>
+  </div>
+  <div class="plan-actions">
+    <button class="btn ghost" id="copyPlan">⧉ Copy plan as checklist</button>
+    <button class="btn ghost" id="resetPlan">↺ Reset</button>
+  </div>
+  <div class="pick">
+    <div class="box use"><h4>✓ Use for this project</h4><ul>${use.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="box no"><h4>✕ Avoid for this project</h4><ul>${no.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>
+  <h4 style="font-family:var(--disp);font-size:1.3rem;margin:20px 0 10px">Model ladder — start top, only climb if the bar is not met</h4>
+  <div class="step" style="--pc:var(--violet)"><ul>${ladder.map(m=>`<li><input type="checkbox">${m.startsWith('★')?'<b style="color:var(--amber)">'+m+'</b>':m}</li>`).join('')}</ul></div>
+  <h4 style="font-family:var(--disp);font-size:1.3rem;margin:20px 0 10px">Ordered checklist</h4>
+  ${steps.map((s,i)=>`<div class="step" style="--pc:${P[Math.min(i,11)]}">
+     <div class="sh"><span class="n">${String(i).padStart(2,'0')}</span><h4>${s[0]}</h4></div>
+     <ul>${s[1].map(x=>`<li><input type="checkbox">${x}</li>`).join('')}</ul></div>`).join('')}
+  `;
+  el.querySelectorAll('.step li input').forEach(cb=>cb.addEventListener('change',e=>e.target.closest('li').classList.toggle('done',e.target.checked)));
+  document.getElementById('copyPlan').onclick=()=>{
+    let txt=`DS PROTOCOL — ${taskName}\nMetric: ${metric}\nSplit: ${split}\n\nMODEL LADDER:\n`+ladder.map(m=>' - '+m).join('\n')+'\n\nCHECKLIST:\n'+steps.map((s,i)=>`\n${i}. ${s[0]}\n`+s[1].map(x=>'   [ ] '+x.replace(/<[^>]+>/g,'')).join('\n')).join('');
+    copy(txt);};
+  document.getElementById('resetPlan').onclick=()=>{document.querySelectorAll('#qcard input').forEach(x=>x.checked=false);for(let k in state)delete state[k];document.getElementById('qprog').style.width='0';el.innerHTML='<div class="empty">▚ Reset. Answer the questions again.</div>';};
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- 03 DECISION TABLES ---------- */
+const TABLES={
+ models:{cols:['Situation','Choose','Why / notes'],rows:[
+  ['Predict a number, want interpretability','Linear Regression / OLS','Coefficients read as "unit change in y per unit x". The baseline for all regression.'],
+  ['Predict a number, many correlated features','Ridge / Lasso','Regularisation controls overfitting; Lasso also does feature selection.'],
+  ['Predict a category, interpretable','Logistic Regression','Baseline classifier; gives probabilities + readable coefficients.'],
+  ['Best tabular accuracy','Gradient Boosting (XGBoost/LightGBM)','Usually top on structured data. Needs tuning; less interpretable.'],
+  ['Solid accuracy, little tuning','Random Forest','Robust default, handles mixed types, no scaling needed.'],
+  ['Find groups, no labels','K-Means → DBSCAN/Hierarchical','K-Means for spherical clusters; DBSCAN for arbitrary shapes/noise.'],
+  ['Explain a relationship (inference)','OLS in statsmodels','You want the summary table + p-values, not held-out accuracy.'],
+  ['&lt;1000 rows','Simple + regularised models','Complex models overfit tiny data; lean on cross-validation.'],
+  ['Text is the main signal','TF-IDF + Linear/NB, or embeddings','Start simple (TF-IDF+LogReg) before transformers.'],
+ ]},
+ metric:{cols:['Task','Primary metric','Avoid / caveat'],rows:[
+  ['Regression','RMSE (or MAE if outliers)','R² alone hides the error scale. Always show error in real units.'],
+  ['Balanced classification','F1 + ROC-AUC','Accuracy is OK here but still report AUC.'],
+  ['Imbalanced classification','PR-AUC + recall + ROC-AUC','<span class="no">Accuracy is a trap</span> — 95% "accuracy" by always saying "no".'],
+  ['Ranking / probability quality','ROC-AUC / log-loss','Threshold-free; good when you tune the cutoff later.'],
+  ['Clustering','Silhouette + domain sense','No ground truth — a number alone never proves it worked.'],
+  ['Inference','p-value + CI + effect size','p&lt;0.05 with a tiny effect can be practically meaningless.'],
+ ]},
+ prep:{cols:['Step','Do','Don\'t'],rows:[
+  ['Order','Split → impute → encode → scale, all in a pipeline','<span class="no">Never</span> transform before splitting'],
+  ['Fitting','Fit transformers on TRAIN only','Fit on full data (leakage)'],
+  ['Reuse','One Pipeline object for train + test + deploy','Hand-transform test separately'],
+  ['Trees','Skip scaling — not needed','Waste time scaling for RF/XGB'],
+  ['Linear/KNN/SVM','Scale features (StandardScaler)','Feed raw-scale features to distance models'],
+ ]},
+ split:{cols:['Data type','Split method','Rule'],rows:[
+  ['Independent rows','Random train/test (80/20)','Set random_state for reproducibility'],
+  ['Classification','Add stratify=y','Keeps class ratio in both sets'],
+  ['Time-ordered','Train=past, Test=recent','<span class="no">Never shuffle</span>; no future→past leakage'],
+  ['Small data','K-fold cross-validation','Single split is too noisy to trust'],
+  ['Tuning','CV on train; test held out','Test is looked at once, at the end'],
+  ['Groups (same user repeats)','GroupKFold by user','Same entity must not span train & test'],
+ ]},
+ missing:{cols:['Case','Handle','Note'],rows:[
+  ['Numeric, random gaps','Median impute','Robust to outliers vs mean'],
+  ['Categorical gaps','Most-frequent or "Missing" category','"Missing" can itself be signal'],
+  ['Missingness is informative','Impute + add was_missing flag','Preserves the signal in the gap'],
+  ['Column &gt;60–70% empty','Consider dropping the column','Too little to trust'],
+  ['Numeric outliers','Investigate → cap/winsorise, or robust model','Don\'t delete blindly; may be real'],
+  ['Impossible values (age 300)','Treat as missing, then impute','Data-entry errors, not signal'],
+ ]},
+ encode:{cols:['Feature','Technique','When'],rows:[
+  ['Low-cardinality category','One-Hot Encoding','&lt; ~15 categories'],
+  ['High-cardinality category','Target/frequency encoding (in-pipeline)','Many categories; beware leakage — fit on train fold only'],
+  ['Ordinal category (S&lt;M&lt;L)','Ordinal Encoding','Order is meaningful'],
+  ['Numeric for linear/KNN/SVM','StandardScaler / MinMax','Distance & coefficient models need it'],
+  ['Numeric for tree models','Leave as-is','Trees are scale-invariant'],
+  ['Skewed numeric','log1p / power transform','Long-tailed distributions'],
+ ]}
+};
+function renderTable(key){const T=TABLES[key];return `<div class="tblwrap"><table class="tbl"><thead><tr>${T.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+Object.keys(TABLES).forEach(k=>document.getElementById('p_'+k).innerHTML=renderTable(k));
+document.querySelectorAll('#dtabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#dtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('#decide .tabpane').forEach(p=>p.classList.remove('on'));
+ document.getElementById('p_'+b.dataset.t).classList.add('on');});
+
+/* ---------- 04 LAWS ---------- */
+const LAWS=[
+ ['Split before you touch','Any step that <b>learns</b> from data (scaler, imputer, encoder, feature stats) is fitted on train only, after the split. This one rule prevents most silent failures.'],
+ ['Baseline or it didn\'t happen','A metric with nothing to compare against is meaningless. Always beat a dumb model (mean / majority) before celebrating.'],
+ ['One metric, chosen first','Decide how you\'ll be judged <b>before</b> modelling, so you can\'t rationalise a bad result after seeing it.'],
+ ['Simplest model that works wins','Start linear/logistic. Only add complexity when the simple model provably falls short. Explainable + good beats fancy + slightly better.'],
+ ['The test set is sacred','Look at it <b>once</b>, at the very end. If you tune after seeing test scores, you\'ve leaked it and the number is fiction.'],
+ ['EDA is read-only','Exploration teaches you the data; it never modifies it. Cleaning decisions are recorded, then applied post-split.'],
+ ['Leakage is the silent killer','If a feature "predicts" too well, suspect it encodes the target or uses future info. Great scores are guilty until proven innocent.'],
+ ['Correlation ≠ causation','A predictive model tells you <b>what</b> goes with the target, not <b>why</b>. Only careful design supports causal claims.'],
+ ['Reproducible or it\'s a one-off','Set random seeds, wrap steps in a pipeline, keep the notebook runnable top-to-bottom.'],
+ ['The write-up is the product','For a portfolio, a clear README with result-vs-baseline beats a brilliant model nobody can follow.'],
+];
+document.getElementById('laws').innerHTML=LAWS.map(l=>`<div class="law"><h4>${l[0]}</h4><p>${l[1]}</p></div>`).join('');
+
+/* ---------- 05 RUBRIC ---------- */
+const RUBRIC=[
+ ['The goal + metric are stated in the README','A reader knows in 10 seconds what you predicted and how it\'s judged.'],
+ ['There is a baseline number','Dummy or simple model, reported.'],
+ ['Data was split before any fitting','No scaler/imputer touched the full set.'],
+ ['Preprocessing is in a pipeline','Reproducible, leak-proof, deployable.'],
+ ['Classification splits are stratified','Or time-based if time matters.'],
+ ['The right metric is used','Not accuracy on imbalanced data.'],
+ ['At least 2 models compared','Simple vs stronger, with CV.'],
+ ['Test set used exactly once','No tuning after seeing it.'],
+ ['Diagnostic plots included','Confusion/ROC or residuals.'],
+ ['Feature importance / coefficients shown','The "why", not just the score.'],
+ ['Leakage was actively checked','You questioned suspiciously strong features.'],
+ ['Limitations are stated honestly','What it can\'t do / where it fails.'],
+ ['Notebook runs top-to-bottom clean','No dead cells, markdown between steps.'],
+ ['README tells a story to a reader','Problem → approach → result vs baseline → limits.'],
+];
+const rb=document.getElementById('rubric');
+rb.innerHTML=RUBRIC.map((r,i)=>`<label class="rb"><input type="checkbox" data-r="${i}"><span><b>${r[0]}</b>${r[1]}</span></label>`).join('');
+rb.querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{
+ const n=rb.querySelectorAll('input:checked').length;document.getElementById('scoreN').innerHTML=n+'<span style="font-size:1.2rem;color:var(--muted)">/14</span>';
+ const v=document.getElementById('scoreV');
+ v.textContent = n<=5?'Course exercise. The bones are there but it isn\'t trustworthy or shippable yet.':n<=9?'Solid draft. Fix the unchecked items and it becomes portfolio-grade.':n<=12?'Portfolio-ready. Tighten the last items and it stands out.':'Reference-quality. This is what you point recruiters to.';
+}));
+
+/* ---------- 06 SKELETON ---------- */
+const SKEL=[
+ ['CELL 1','Markdown: <b>Title + goal in one sentence + the metric you commit to.</b>'],
+ ['CELL 2','<code>import</code> pandas, numpy, matplotlib/seaborn, sklearn pieces.'],
+ ['CELL 3','Load: <code>df = pd.read_csv(...)</code> → <code>df.shape, df.head()</code>.'],
+ ['CELL 4','<code>df.info()</code> + <code>df.describe(include="all")</code>; fix dtypes.'],
+ ['CELL 5','EDA: target distribution first, then features vs target.'],
+ ['CELL 6','Cleaning decisions (duplicates, missing strategy) — recorded, not yet fitted.'],
+ ['CELL 7','Feature engineering (date parts, ratios, rare-category collapse).'],
+ ['CELL 8','Define <code>X, y</code> and lists of numeric/categorical columns.'],
+ ['CELL 9','⛔ <b>SPLIT</b> — <code>train_test_split(..., stratify=y, random_state=42)</code>.'],
+ ['CELL 10','<code>ColumnTransformer</code> + <code>Pipeline</code> (impute→encode→scale).'],
+ ['CELL 11','Baseline: <code>Dummy*</code> then Linear/Logistic; record metric.'],
+ ['CELL 12','Stronger models + <code>GridSearchCV(cv=5, scoring=metric)</code> on train.'],
+ ['CELL 13','Evaluate best model ONCE on test; metric vs baseline + plots.'],
+ ['CELL 14','Interpret: importance/coefficients + error analysis.'],
+ ['CELL 15','Markdown: <b>Result vs baseline, top drivers, limitations.</b>'],
+];
+document.getElementById('cells').innerHTML=SKEL.map(c=>`<div class="cell"><div class="ci">${c[0]}</div><div class="cb">${c[1]}</div></div>`).join('');
+document.getElementById('copySkel').onclick=()=>{
+ const code=`# 1. Title + goal + metric (markdown)\nimport pandas as pd, numpy as np\nimport matplotlib.pyplot as plt, seaborn as sns\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import classification_report, RocCurveDisplay\n\n# 3-4 Load & inspect\ndf = pd.read_csv("data.csv"); print(df.shape); df.info()\ndf.describe(include="all").T\n\n# 5 EDA (read-only)\ndf["y"].value_counts(normalize=True)\n\n# 6-7 Clean decisions + feature engineering\ndf = df.drop_duplicates()\n\n# 8 Define X, y, columns\nX = df.drop(columns=["y"]); y = df["y"]\nnum = X.select_dtypes("number").columns.tolist()\ncat = X.select_dtypes("object").columns.tolist()\n\n# 9 SPLIT (the wall)\nXtr,Xte,ytr,yte = train_test_split(X,y,test_size=.2,stratify=y,random_state=42)\n\n# 10 Preprocess pipeline\npre = ColumnTransformer([\n  ("num",Pipeline([("i",SimpleImputer(strategy="median")),("s",StandardScaler())]),num),\n  ("cat",Pipeline([("i",SimpleImputer(strategy="most_frequent")),("o",OneHotEncoder(handle_unknown="ignore"))]),cat)])\n\n# 11 Baseline\nbase = Pipeline([("pre",pre),("m",LogisticRegression(max_iter=1000))]).fit(Xtr,ytr)\nprint("baseline", base.score(Xte,yte))\n\n# 12 Model + tune (CV on train)\ngs = GridSearchCV(Pipeline([("pre",pre),("m",RandomForestClassifier(random_state=42))]),\n     {"m__max_depth":[4,8,None]}, cv=5, scoring="roc_auc").fit(Xtr,ytr)\n\n# 13 Evaluate ONCE on test\np = gs.predict(Xte); print(classification_report(yte,p))\nRocCurveDisplay.from_estimator(gs,Xte,yte); plt.show()\n\n# 14-15 Interpret + write up result vs baseline`;
+ copy(code);};
+
+/* ---------- 07 GLOSSARY ---------- */
+const GL=[
+ ['Target (y)','clf/reg','The thing you are predicting. Everything is organised around it.'],
+ ['Feature (X)','all','An input column used to predict the target.'],
+ ['Train/Test split','core','Cutting data so the test set mimics unseen data. The most important step.'],
+ ['Validation set','core','A slice of train used to tune, so test stays untouched. CV replaces it.'],
+ ['Cross-validation (CV)','core','Rotating train/validation over k folds for a stable score. Use on small data.'],
+ ['Stratify','clf','Keep the class ratio identical in train and test.'],
+ ['Data leakage','danger','Info from test or the future sneaking into training. Cause of fake-good scores.'],
+ ['Baseline','core','A dumb reference (mean/majority) your model must beat.'],
+ ['Overfitting','danger','Model memorises train, fails on new data. Great train score, poor test.'],
+ ['Underfitting','danger','Model too simple to catch the pattern. Poor everywhere.'],
+ ['Bias–variance','concept','Underfit=high bias; overfit=high variance. You balance the two.'],
+ ['OLS','reg','Ordinary Least Squares — fits a line by minimising squared errors. Classic regression.'],
+ ['Linear Regression','reg','Predicts a number as a weighted sum of features.'],
+ ['Logistic Regression','clf','Despite the name, a classifier — outputs class probabilities.'],
+ ['Ridge / Lasso','reg','Regularised regression; Lasso can zero out weak features.'],
+ ['Random Forest','model','Many decision trees averaged. Robust, no scaling needed.'],
+ ['Gradient Boosting','model','Trees built to fix each other\'s errors (XGBoost/LightGBM). Top tabular accuracy.'],
+ ['K-Means','clu','Groups points into k clusters by nearest centre. Scale first.'],
+ ['DBSCAN','clu','Density clustering; finds odd shapes + marks noise. No k needed.'],
+ ['Imputation','prep','Filling missing values (median/most-frequent). Fit on train only.'],
+ ['One-Hot Encoding','prep','Turns categories into 0/1 columns.'],
+ ['Ordinal Encoding','prep','Integer codes for ordered categories (S<M<L).'],
+ ['Target encoding','prep','Replace category with its mean target — powerful but leak-prone.'],
+ ['StandardScaler','prep','Rescales numeric features to mean 0, std 1. For linear/distance models.'],
+ ['Pipeline','core','Chains preprocessing + model into one fit/predict object. Kills leakage.'],
+ ['ColumnTransformer','core','Applies different preprocessing to numeric vs categorical columns.'],
+ ['Hyperparameter','model','A setting you choose (e.g. tree depth), not learned from data.'],
+ ['GridSearchCV','model','Tries hyperparameter combos with CV to find the best.'],
+ ['Accuracy','metric','% correct. Misleading on imbalanced data.'],
+ ['Precision','metric','Of predicted positives, how many were right.'],
+ ['Recall','metric','Of actual positives, how many you caught.'],
+ ['F1','metric','Harmonic mean of precision & recall. Good for imbalance.'],
+ ['ROC-AUC','metric','Ranking quality across all thresholds. 0.5=random, 1=perfect.'],
+ ['PR-AUC','metric','Precision-recall AUC; better than ROC for rare positives.'],
+ ['Confusion matrix','metric','Table of right/wrong per class (TP/FP/FN/TN).'],
+ ['RMSE','metric','Root mean squared error; punishes big misses, in target units.'],
+ ['MAE','metric','Mean absolute error; robust, easy to explain.'],
+ ['R²','metric','Share of variance explained. Never report it alone.'],
+ ['Residual','reg','Actual minus predicted. Patterns in residuals = model missing something.'],
+ ['Multicollinearity','reg','Features that duplicate each other; distorts coefficients (check VIF).'],
+ ['Feature importance','interpret','How much each feature drove predictions.'],
+ ['SHAP','interpret','Per-prediction attribution — why THIS row got THIS prediction.'],
+ ['p-value','stat','Probability of seeing the effect if nothing were going on. <0.05 ≠ important.'],
+ ['Confidence interval','stat','Plausible range for an estimate. Shows uncertainty.'],
+ ['EDA','core','Exploratory Data Analysis — looking before modelling. Read-only.'],
+];
+const gl=document.getElementById('gl');
+function drawGL(f=''){gl.innerHTML=GL.filter(t=>(t[0]+t[2]).toLowerCase().includes(f.toLowerCase()))
+ .map(t=>`<div class="term"><b>${t[0]}<i>${t[1]}</i></b><span>${t[2]}</span></div>`).join('')||'<div class="term"><span>No match.</span></div>';}
+drawGL();
+document.getElementById('glsearch').addEventListener('input',e=>drawGL(e.target.value));
+
+/* ---------- utils ---------- */
+function copy(t){navigator.clipboard.writeText(t).then(()=>flash('copied ✓')).catch(()=>flash('copy failed'));}
+function flash(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1400);}
+</script>
+</body></html>
