@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLUEPRINT — Personal DS / ML / Analytics Plan Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --ink:#0e1116;--surf:#151b24;--surf2:#1c2531;--line:#2a3444;--line2:#3a465a;
+ --text:#e9e4d8;--muted:#9aa4b4;--dim:#68717f;
+ --amber:#f2b441;--teal:#45d3c2;--red:#ef6f6f;--green:#7fd47f;--blue:#6aa6ff;--violet:#b892ff;
+ --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',system-ui,sans-serif;--disp:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.55;
+ background-image:radial-gradient(900px 500px at 85% -10%,rgba(242,180,65,.08),transparent 60%),radial-gradient(700px 400px at -5% 15%,rgba(69,211,194,.06),transparent 60%);}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:500;margin:0;letter-spacing:-.01em}
+code{font-family:var(--mono);background:rgba(255,255,255,.06);padding:.08em .35em;border-radius:5px;font-size:.85em;color:#ffd98a}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:52px}
+nav .brand{font-family:var(--mono);font-size:.82rem;letter-spacing:.14em;color:var(--amber)}
+nav .brand b{color:var(--text);font-weight:500}
+nav .sp{flex:1}
+nav .step-dots{display:flex;gap:6px}
+nav .dot{width:9px;height:9px;border-radius:99px;background:var(--line2);transition:.2s}
+nav .dot.on{background:var(--amber);box-shadow:0 0 0 3px rgba(242,180,65,.15)}
+nav .dot.done{background:var(--teal)}
+/* hero */
+.hero{padding:38px 0 20px}
+.hero .kick{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:12px 0 8px;line-height:1.02}
+.hero h1 em{font-style:italic;color:var(--amber)}
+.hero p{color:var(--muted);max-width:70ch;font-size:1.02rem}
+/* layout */
+.grid{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start;padding-bottom:40px}
+.config{min-width:0}
+.rail{position:sticky;top:66px}
+/* stage card */
+.stage{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;position:relative;transition:.2s}
+.stage.locked{opacity:.5;filter:grayscale(.4);pointer-events:none}
+.stage .sh{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.stage .sn{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;color:var(--amber)}
+.stage h3{font-size:1.3rem}
+.stage .sub{color:var(--muted);font-size:.9rem;margin:2px 0 14px}
+.qgroup{margin:14px 0}
+.qlabel{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.qlabel .hint{color:var(--dim);text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:.78rem}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:9px 13px;cursor:pointer;font-size:.86rem;color:var(--text);background:transparent;transition:.14s;position:relative;user-select:none;display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt .od{font-size:.72rem;color:var(--dim);font-weight:300}
+.opt:hover:not(.dis){border-color:var(--muted);background:var(--surf2)}
+.opt.sel{background:var(--amber);color:#1a1305;border-color:var(--amber);font-weight:500}
+.opt.sel .od{color:#5a4410}
+.opt.rec::after{content:"★ recommended";position:absolute;top:-8px;right:8px;font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;color:var(--teal);background:var(--ink);padding:1px 5px;border-radius:99px;border:1px solid var(--line)}
+.opt.sel.rec::after{color:var(--teal)}
+.opt.dis{opacity:.32;cursor:not-allowed;text-decoration:line-through;text-decoration-color:var(--red)}
+.opt.dis .whyx{position:absolute;left:0;top:calc(100% + 4px);width:210px;background:#0a0d12;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-size:.68rem;color:var(--muted);z-index:20;display:none;font-family:var(--sans);text-decoration:none;line-height:1.4}
+.opt.dis:hover .whyx{display:block}
+.note{font-size:.8rem;color:var(--teal);margin-top:8px;font-family:var(--mono);display:flex;gap:7px;align-items:flex-start}
+.note.warn{color:var(--amber)}
+.note.bad{color:var(--red)}
+/* column planner */
+.colp{margin-top:6px}
+.coltable{width:100%;border-collapse:collapse;font-size:.84rem}
+.coltable th{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.coltable td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+.coltable input,.coltable select{background:var(--ink);border:1px solid var(--line2);color:var(--text);border-radius:7px;padding:6px 8px;font-family:var(--sans);font-size:.82rem;width:100%}
+.coltable .rec-cell{font-family:var(--mono);font-size:.74rem;color:var(--teal);line-height:1.35}
+.coltable .rec-cell small{color:var(--dim);display:block;font-size:.66rem}
+.xbtn{background:transparent;border:0;color:var(--red);cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 6px}
+.addcol{margin-top:10px;background:transparent;border:1px dashed var(--line2);color:var(--muted);border-radius:9px;padding:8px 14px;cursor:pointer;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em}
+.addcol:hover{border-color:var(--amber);color:var(--amber)}
+/* rail */
+.railcard{background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:14px;padding:18px}
+.railcard h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.sumrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.07);font-size:.82rem}
+.sumrow:first-of-type{border-top:0}
+.sumrow b{color:var(--muted);font-weight:400;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.sumrow span{text-align:right;color:var(--text)}
+.sumrow span.none{color:var(--dim)}
+.btn{width:100%;background:var(--amber);color:#1a1305;border:0;border-radius:10px;padding:13px;font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;cursor:pointer;margin-top:14px;transition:.12s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.985)}
+.btn:disabled{background:var(--line2);color:var(--dim);cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--text)}
+.btn.teal{background:var(--teal);color:#062420}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));transition:.3s}
+/* plan */
+#planWrap{display:none;border-top:1px solid var(--line);padding-top:30px;margin-top:10px}
+.plan-hd{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.plan-hd h2{font-size:2rem}
+.plan-hd .dx{color:var(--muted);font-size:.92rem;max-width:60ch;margin-top:6px}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+.exports .btn{width:auto;margin:0;padding:10px 15px}
+.pstep{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--pc,var(--amber));border-radius:0 12px 12px 0;padding:15px 17px;margin-bottom:12px}
+.pstep .psh{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin-bottom:8px}
+.pstep .psn{font-family:var(--mono);font-size:.68rem;color:var(--pc,var(--amber));letter-spacing:.1em}
+.pstep h4{font-size:1.15rem}
+.pstep .tagc{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.pstep .tagc.crit{color:var(--red);border-color:var(--red)}
+.pbody{font-size:.92rem;line-height:1.6}
+.pbody ul{margin:8px 0 0;padding-left:18px}
+.pbody li{margin:4px 0}
+.pbody .why{color:var(--teal);font-size:.85rem}
+.pbody .mist{color:var(--red);font-size:.85rem;margin-top:6px}
+.pedit{width:100%;background:var(--ink);border:1px dashed var(--line2);color:var(--text);border-radius:8px;padding:10px;font-family:var(--sans);font-size:.88rem;line-height:1.5;margin-top:10px;resize:vertical;min-height:0}
+.pedit:focus{outline:none;border-color:var(--amber);border-style:solid}
+.editnote{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--dim);margin-top:5px;text-transform:uppercase}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,7,10,.75);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--surf);border:1px solid var(--line2);border-radius:16px;max-width:820px;width:100%;max-height:85vh;overflow:auto;padding:24px}
+.modal h3{font-size:1.5rem;color:var(--amber)}
+.modal p{color:var(--muted);font-size:.9rem}
+.modal pre{background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-family:var(--mono);font-size:.78rem;line-height:1.5;color:#d8dde8;white-space:pre-wrap;margin:14px 0}
+.modal .mx{display:flex;gap:8px;justify-content:flex-end}
+.modal .mx .btn{width:auto;margin:0;padding:10px 16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--amber);color:#1a1305;padding:10px 18px;border-radius:99px;font-family:var(--mono);font-size:.74rem;opacity:0;transition:.25s;z-index:200;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.foot{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.rail{position:static}}
+@media print{nav,.rail,.config,.hero,.exports,.editnote,.foot{display:none!important}#planWrap{display:block!important;border:0}.pedit{border:0;padding:0}.pstep{break-inside:avoid;border-left-color:#999}body{background:#fff;color:#000}h2,h4{color:#000}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <span class="brand"><b>BLUEPRINT</b> · plan maker</span>
+ <span class="sp"></span>
+ <div class="step-dots" id="dots"></div>
+</div></nav>
+
+<header class="wrap hero">
+ <div class="kick">Personal planner · data analytics · data science · machine learning · API</div>
+ <h1>Turn "I have data" into <em>a precise, ordered plan.</em></h1>
+ <p>Answer the stages below. Choices constrain each other — pick a tree model and scaling switches off; pick imbalanced classification and accuracy gets flagged. Add your actual columns and it assigns an encoding to each. Then edit the plan, download it, and get a ready-to-run AI prompt built from your exact choices.</p>
+</header>
+
+<main class="wrap grid">
+ <div class="config" id="config"><!-- stages injected --></div>
+ <aside class="rail">
+  <div class="railcard">
+   <h4>Your selections</h4>
+   <div id="summary"></div>
+   <div class="prog"><i id="progbar"></i></div>
+   <button class="btn" id="buildBtn" disabled>Build my plan ▸</button>
+   <button class="btn ghost" id="resetBtn" style="margin-top:8px">↺ Reset</button>
+  </div>
+ </aside>
+</main>
+
+<section class="wrap" id="planWrap">
+ <div class="plan-hd">
+  <div>
+   <h2>Your plan</h2>
+   <div class="dx" id="planDx"></div>
+  </div>
+  <div class="exports">
+   <button class="btn teal" id="genPrompt" style="width:auto;margin:0;padding:11px 16px">✦ Generate AI prompt</button>
+   <button class="btn ghost" id="expMd" style="width:auto;margin:0;padding:11px 16px">↓ .md</button>
+   <button class="btn ghost" id="expTxt" style="width:auto;margin:0;padding:11px 16px">↓ .txt</button>
+   <button class="btn ghost" id="expPdf" style="width:auto;margin:0;padding:11px 16px">↓ PDF</button>
+  </div>
+ </div>
+ <div id="planSteps"></div>
+</section>
+
+<div class="modal" id="promptModal"><div class="box">
+ <h3>AI execution prompt</h3>
+ <p>Built from your finalized plan (including your edits). Copy this into Claude, Claude Code, or any AI to have it execute your plan step by step.</p>
+ <pre id="promptText"></pre>
+ <div class="mx">
+  <button class="btn ghost" style="width:auto;margin:0;padding:10px 16px" onclick="document.getElementById('promptModal').classList.remove('on')">Close</button>
+  <button class="btn teal" style="width:auto;margin:0;padding:10px 16px" id="copyPrompt">⧉ Copy prompt</button>
+ </div>
+</div></div>
+
+<div class="wrap foot">BLUEPRINT — a personal planning instrument. Frame → explore → map each column → clean → split → model → evaluate → deploy. Simple first, one metric, split before you transform.</div>
+<div class="toast" id="toast">done</div>
+<script>
+/* ============ STATE ============ */
+const S={objective:null,task:null,dtypes:[],rows:null,width:null,missing:null,balance:null,time:null,
+ model:null,encoding:[],scaling:null,missStrat:[],split:null,metrics:[],deploy:[],priority:null,columns:[]};
+
+/* ============ MODEL METADATA ============ */
+// scaling: 'req' (needs scaling) | 'no' (scale-invariant) ; families used for encoding advice
+const MODELS={
+ linreg:{n:'Linear Regression',task:['reg'],scaling:'req',fam:'linear',interp:1,d:'readable coefficients; the baseline'},
+ ridge:{n:'Ridge / Lasso',task:['reg'],scaling:'req',fam:'linear',interp:1,d:'regularised; handles many/correlated features'},
+ svr:{n:'SVR',task:['reg'],scaling:'req',fam:'distance',interp:0,d:'kernel regression; needs scaling'},
+ knnr:{n:'KNN Regressor',task:['reg'],scaling:'req',fam:'distance',interp:0,d:'distance-based; must scale'},
+ dtr:{n:'Decision Tree',task:['reg','clfb','clfm'],scaling:'no',fam:'tree',interp:1,d:'no scaling; can overfit alone'},
+ rf:{n:'Random Forest',task:['reg','clfb','clfm'],scaling:'no',fam:'tree',interp:0,d:'robust default; no scaling'},
+ gb:{n:'Gradient Boosting (XGB/LGBM)',task:['reg','clfb','clfm'],scaling:'no',fam:'tree',interp:0,d:'top tabular accuracy; needs tuning'},
+ logreg:{n:'Logistic Regression',task:['clfb','clfm'],scaling:'req',fam:'linear',interp:1,d:'probabilistic baseline; readable'},
+ svm:{n:'SVM',task:['clfb','clfm'],scaling:'req',fam:'distance',interp:0,d:'margin classifier; needs scaling'},
+ knn:{n:'KNN Classifier',task:['clfb','clfm'],scaling:'req',fam:'distance',interp:0,d:'distance-based; must scale'},
+ nb:{n:'Naive Bayes',task:['clfb','clfm'],scaling:'no',fam:'prob',interp:1,d:'fast text/baseline; assumes independence'},
+ kmeans:{n:'K-Means',task:['clu'],scaling:'req',fam:'distance',interp:0,d:'spherical clusters; scale first, pick k'},
+ hier:{n:'Hierarchical',task:['clu'],scaling:'req',fam:'distance',interp:0,d:'dendrogram; no preset k'},
+ dbscan:{n:'DBSCAN',task:['clu'],scaling:'req',fam:'distance',interp:0,d:'arbitrary shapes + noise; no k'},
+ gmm:{n:'Gaussian Mixture',task:['clu'],scaling:'req',fam:'distance',interp:0,d:'soft clusters; probabilistic'},
+ pca:{n:'PCA',task:['dim'],scaling:'req',fam:'linear',interp:0,d:'linear variance reduction; scale first'},
+ umap:{n:'t-SNE / UMAP',task:['dim'],scaling:'req',fam:'distance',interp:0,d:'nonlinear 2D visualisation'},
+ ols:{n:'OLS (statsmodels)',task:['inf'],scaling:'no',fam:'linear',interp:1,d:'inference: coefficients, p-values, CIs'},
+ logit:{n:'Logit / GLM (statsmodels)',task:['inf'],scaling:'no',fam:'linear',interp:1,d:'inference on a binary outcome'}
+};
+
+/* ============ CONFIG (stages, options, conditional rules) ============ */
+// each option: {id,label,desc, ok(S) -> true|string(reason if disabled), rec(S)->bool, note(S)->{t,cls}}
+const CFG=[
+ {key:'objective',title:'Objective',sn:'STAGE 01',sub:'What kind of work is this?',multi:false,
+  opts:[
+   {id:'analytics',label:'Data Analytics',desc:'describe / report / segment'},
+   {id:'sup',label:'Supervised ML',desc:'predict a labelled outcome'},
+   {id:'unsup',label:'Unsupervised ML',desc:'find structure, no labels'},
+   {id:'inf',label:'Statistical Inference',desc:'explain / test a relationship'},
+   {id:'api',label:'API / Deployment',desc:'serve a model as a service'},
+  ]},
+ {key:'task',title:'Task type',sn:'STAGE 02',sub:'The specific job — filtered by your objective.',multi:false,
+  show:S=>!!S.objective,
+  opts:[
+   {id:'reg',label:'Regression',desc:'predict a number',ok:S=>S.objective==='sup'||'pick Supervised ML above'},
+   {id:'clfb',label:'Binary Classification',desc:'yes / no',ok:S=>S.objective==='sup'||'pick Supervised ML above'},
+   {id:'clfm',label:'Multiclass Classification',desc:'3+ categories',ok:S=>S.objective==='sup'||'pick Supervised ML above'},
+   {id:'clu',label:'Clustering',desc:'group similar rows',ok:S=>S.objective==='unsup'||'pick Unsupervised ML above'},
+   {id:'dim',label:'Dimensionality Reduction',desc:'compress / visualise',ok:S=>S.objective==='unsup'||'pick Unsupervised ML above'},
+   {id:'eda',label:'Exploratory / Reporting',desc:'insight, KPIs, cohorts',ok:S=>S.objective==='analytics'||'pick Data Analytics above'},
+   {id:'inf',label:'Inference / A-B test',desc:'effect, significance',ok:S=>S.objective==='inf'||'pick Statistical Inference above'},
+   {id:'serve',label:'Serve existing model',desc:'wrap in an API',ok:S=>S.objective==='api'||'pick API / Deployment above'},
+  ]},
+ {key:'dtypes',title:'Data types present',sn:'STAGE 03',sub:'Multi-select — this drives the per-column encoding plan.',multi:true,
+  show:S=>!!S.task,
+  opts:[
+   {id:'num',label:'Numeric'},{id:'cat',label:'Categorical / object'},{id:'dt',label:'Datetime'},
+   {id:'txt',label:'Text'},{id:'bool',label:'Boolean'},{id:'id',label:'IDs / keys'},
+  ]},
+ {key:'rows',title:'Rows',sn:'STAGE 04',sub:'Volume changes the model + validation strategy.',multi:false,show:S=>!!S.task,
+  opts:[{id:'s',label:'< 1k'},{id:'m',label:'1k – 100k'},{id:'l',label:'100k – 10M'},{id:'xl',label:'> 10M'}]},
+ {key:'width',title:'Columns (width)',sn:'STAGE 05',sub:'',multi:false,show:S=>!!S.task,
+  opts:[{id:'few',label:'< 20'},{id:'mid',label:'20 – 100'},{id:'wide',label:'> 100'}]},
+ {key:'balance',title:'Class balance',sn:'STAGE 06',sub:'Only relevant for classification — decides the metric.',multi:false,
+  show:S=>S.task==='clfb'||S.task==='clfm',
+  opts:[{id:'bal',label:'Roughly even'},{id:'imb',label:'Rare positive (<20%)'},{id:'unk',label:"Don't know yet"}]},
+ {key:'missing',title:'Missing values',sn:'STAGE 07',sub:'',multi:false,show:S=>!!S.task&&S.task!=='serve',
+  opts:[{id:'none',label:'Almost none'},{id:'some',label:'Some (<30%)'},{id:'lots',label:'A lot / unknown'}]},
+ {key:'time',title:'Time order',sn:'STAGE 08',sub:'Temporal data forbids shuffling.',multi:false,show:S=>!!S.task&&['reg','clfb','clfm','eda','inf'].includes(S.task),
+  opts:[{id:'no',label:'No — rows independent'},{id:'yes',label:'Yes — time matters'}]},
+ {key:'model',title:'Model / method',sn:'STAGE 09',sub:'Only methods valid for your task are shown. This choice constrains everything below.',multi:false,
+  show:S=>!!S.task&&['reg','clfb','clfm','clu','dim','inf'].includes(S.task),
+  dynamic:'models'},
+ {key:'encoding',title:'Categorical encoding plan',sn:'STAGE 10',sub:'How object columns become numeric. Filtered by your model.',multi:true,
+  show:S=>S.dtypes.includes('cat')&&S.model&&MODELS[S.model].task[0]!=='inf'||(S.dtypes.includes('cat')&&S.task==='inf'),
+  opts:[
+   {id:'onehot',label:'One-Hot',desc:'nominal, low cardinality',rec:S=>mdlFam(S)!=='tree',
+     ok:S=>S.width!=='wide'||'width >100: one-hot explodes columns — prefer target/frequency',},
+   {id:'ordinal',label:'Ordinal',desc:'ordered categories (S<M<L)',rec:S=>false,
+     note:S=>mdlFam(S)==='linear'||mdlFam(S)==='distance'?{t:'Only for truly ordered categories — injecting fake order into nominal data misleads linear/distance models',cls:'warn'}:null},
+   {id:'label',label:'Label',desc:'integer codes (tree-safe)',rec:S=>mdlFam(S)==='tree',
+     ok:S=>mdlFam(S)==='tree'||'label codes imply false order for linear/distance models — use one-hot'},
+   {id:'binary',label:'Binary',desc:'high cardinality, compact',rec:S=>S.width==='wide',
+     ok:S=>true},
+   {id:'target',label:'Target / Mean',desc:'high cardinality, powerful',rec:S=>S.width==='wide',
+     note:S=>({t:'Leakage risk — must be fit inside CV on the train fold only',cls:'warn'})},
+   {id:'freq',label:'Frequency / Count',desc:'high cardinality, simple',rec:S=>false},
+   {id:'hash',label:'Hashing',desc:'very high cardinality',rec:S=>false},
+  ]},
+ {key:'scaling',title:'Feature scaling',sn:'STAGE 11',sub:'',multi:false,
+  show:S=>!!S.model&&['reg','clfb','clfm','clu','dim'].includes(S.task)&&(S.dtypes.includes('num')||true),
+  opts:[
+   {id:'standard',label:'StandardScaler',desc:'mean 0, std 1',rec:S=>mdlScale(S)==='req',
+     ok:S=>mdlScale(S)==='req'||'your model is scale-invariant (tree) — scaling changes nothing'},
+   {id:'minmax',label:'MinMaxScaler',desc:'0–1 range',rec:S=>false,
+     ok:S=>mdlScale(S)==='req'||'not needed for tree models'},
+   {id:'robust',label:'RobustScaler',desc:'outlier-resistant',rec:S=>false,
+     ok:S=>mdlScale(S)==='req'||'not needed for tree models'},
+   {id:'none',label:'None',desc:'leave raw',rec:S=>mdlScale(S)==='no',
+     ok:S=>mdlScale(S)==='no'||'linear/distance models REQUIRE scaling — raw scales distort them'},
+  ]},
+ {key:'missStrat',title:'Missing-value handling',sn:'STAGE 12',sub:'How to fill the gaps — decided now, applied after split.',multi:true,
+  show:S=>!!S.task&&(S.missing==='some'||S.missing==='lots'),
+  opts:[
+   {id:'median',label:'Median impute',desc:'numeric, robust',rec:S=>S.dtypes.includes('num')},
+   {id:'mode',label:'Most-frequent',desc:'categorical',rec:S=>S.dtypes.includes('cat')},
+   {id:'flag',label:'Missing indicator',desc:'add was_missing flag',rec:S=>S.missing==='lots'},
+   {id:'ffill',label:'Forward / back fill',desc:'time series only',rec:S=>S.time==='yes',
+     ok:S=>S.time==='yes'||'only valid for time-ordered data'},
+   {id:'knn',label:'KNN impute',desc:'uses similar rows',rec:S=>false},
+   {id:'dropc',label:'Drop column',desc:'if >60% empty',rec:S=>false},
+  ]},
+ {key:'split',title:'Split strategy',sn:'STAGE 13',sub:'The wall — nothing that learns happens before this.',multi:false,
+  show:S=>!!S.model&&['reg','clfb','clfm'].includes(S.task),
+  opts:[
+   {id:'strat',label:'Stratified split',desc:'keep class ratio',rec:S=>(S.task==='clfb'||S.task==='clfm')&&S.time!=='yes',
+     ok:S=>S.time!=='yes'||'time matters — you must not shuffle; use time-based'},
+   {id:'random',label:'Random split',desc:'independent rows',rec:S=>S.task==='reg'&&S.time!=='yes',
+     ok:S=>S.time!=='yes'||'time matters — random split leaks the future'},
+   {id:'time',label:'Time-based split',desc:'train=past, test=recent',rec:S=>S.time==='yes',
+     ok:S=>S.time==='yes'||'only needed when data is time-ordered'},
+   {id:'cv',label:'+ K-fold CV on train',desc:'stable tuning',rec:S=>S.rows==='s'},
+  ]},
+ {key:'metrics',title:'Evaluation metric(s)',sn:'STAGE 14',sub:'Filtered by task. Pick what you will be judged on — before modelling.',multi:true,
+  show:S=>!!S.task&&['reg','clfb','clfm','clu','inf'].includes(S.task),
+  dynamic:'metrics'},
+ {key:'deploy',title:'Deployment (optional)',sn:'STAGE 15',sub:'How the result gets used.',multi:true,
+  show:S=>!!S.task,
+  opts:[
+   {id:'notebook',label:'Notebook / report',desc:'one-off analysis'},
+   {id:'dash',label:'Dashboard / BI',desc:'Power BI / Tableau'},
+   {id:'api',label:'REST API',desc:'FastAPI endpoint',ok:S=>S.objective!=='analytics'||'analytics rarely ships as an API'},
+   {id:'batch',label:'Batch scoring',desc:'scheduled job',ok:S=>S.objective!=='analytics'||'analytics rarely ships as batch scoring'},
+   {id:'monitor',label:'+ Monitoring',desc:'drift / retrain',rec:S=>false},
+  ]},
+ {key:'priority',title:'What matters most',sn:'STAGE 16',sub:'Breaks ties in the recommendations.',multi:false,show:S=>!!S.task,
+  opts:[{id:'acc',label:'Accuracy / quality'},{id:'exp',label:'Explainability'},{id:'fast',label:'Speed / simplicity'},{id:'scale',label:'Scale / cost'}]},
+];
+
+/* helpers reading model family/scaling from current selection */
+function mdlFam(S){return S.model&&MODELS[S.model]?MODELS[S.model].fam:null;}
+function mdlScale(S){return S.model&&MODELS[S.model]?MODELS[S.model].scaling:null;}
+/* ============ DYNAMIC OPTION BUILDERS ============ */
+function modelOpts(S){
+ return Object.keys(MODELS).filter(k=>MODELS[k].task.includes(S.task)).map(k=>{
+  const m=MODELS[k];
+  return {id:k,label:m.n,desc:m.d,rec:s=>recModel(k,s)};
+ });
+}
+function recModel(k,S){ // baseline-first + priority-aware recommendation
+ const t=S.task;
+ if(S.priority==='exp'){ if(['linreg','logreg','ols','logit','dtr'].includes(k))return true; }
+ if(t==='reg'&&k==='linreg')return true;
+ if((t==='clfb'||t==='clfm')&&k==='logreg')return true;
+ if(t==='clu'&&k==='kmeans')return true;
+ if(t==='dim'&&k==='pca')return true;
+ if(t==='inf'&&k==='ols')return true;
+ if(S.priority==='acc'&&k==='gb')return true;
+ return false;
+}
+const METRICS={
+ reg:[['rmse','RMSE','penalises big misses; target units'],['mae','MAE','robust, interpretable'],['r2','R²','variance explained — never alone'],['mape','MAPE','% error; breaks on zeros']],
+ clfb:[['f1','F1','precision+recall balance'],['roc','ROC-AUC','ranking quality'],['pr','PR-AUC','best for rare positives'],['recall','Recall','catch the positives'],['prec','Precision','avoid false alarms'],['cm','Confusion matrix','see the errors'],['acc','Accuracy','% correct']],
+ clfm:[['f1m','Macro-F1','per-class balance'],['acc','Accuracy','% correct'],['cm','Confusion matrix','per-class errors'],['ll','Log-loss','probability quality']],
+ clu:[['sil','Silhouette','cohesion vs separation'],['db','Davies–Bouldin','lower is better'],['elbow','Inertia / Elbow','pick k'],['dom','Domain sense','do clusters mean something']],
+ inf:[['pval','p-value','significance'],['ci','Confidence interval','uncertainty range'],['eff','Effect size','practical magnitude'],['r2','R²','fit quality']],
+};
+function metricOpts(S){
+ const list=METRICS[S.task]||[];
+ return list.map(([id,label,desc])=>{
+  let rec=false,ok=true;
+  if(S.task==='clfb'){
+   if(S.balance==='imb'){ if(['pr','recall','roc'].includes(id))rec=true; if(id==='acc')ok='accuracy is misleading on imbalanced data — a 90%-negative set scores 90% doing nothing'; }
+   else if(['f1','roc'].includes(id))rec=true;
+  }
+  if(S.task==='reg'&&(id==='rmse'||id==='mae'))rec=true;
+  if(S.task==='clu'&&id==='sil')rec=true;
+  if(S.task==='inf'&&(id==='pval'||id==='ci'||id==='eff'))rec=true;
+  return {id,label,desc,rec:()=>rec,ok:()=>ok};
+ });
+}
+
+/* ============ RENDER ============ */
+const configEl=document.getElementById('config');
+function evalOpt(o,S){ // returns {disabled, reason, recommended, note}
+ let disabled=false,reason='';
+ if(o.ok){const r=o.ok(S); if(r!==true){disabled=true;reason=r;}}
+ const recommended=o.rec?!!o.rec(S):false;
+ const note=o.note?o.note(S):null;
+ return {disabled,reason,recommended,note};
+}
+function render(){
+ configEl.innerHTML='';
+ CFG.forEach(stage=>{
+  if(stage.show&&!stage.show(S))return;
+  const opts = stage.dynamic==='models'?modelOpts(S) : stage.dynamic==='metrics'?metricOpts(S) : stage.opts;
+  const card=document.createElement('div');card.className='stage';
+  let inner=`<div class="sh"><span class="sn">${stage.sn}</span><h3>${stage.title}</h3></div>`;
+  if(stage.sub)inner+=`<div class="sub">${stage.sub}</div>`;
+  inner+=`<div class="opts">`;
+  opts.forEach(o=>{
+   const ev=evalOpt(o,S);
+   const sel = stage.multi ? S[stage.key].includes(o.id) : S[stage.key]===o.id;
+   let cls='opt';if(sel&&!ev.disabled)cls+=' sel';if(ev.recommended)cls+=' rec';if(ev.disabled)cls+=' dis';
+   inner+=`<div class="${cls}" data-k="${stage.key}" data-id="${o.id}" data-multi="${!!stage.multi}">
+     <span>${o.label}</span>${o.desc?`<span class="od">${o.desc}</span>`:''}
+     ${ev.disabled?`<span class="whyx">✕ ${ev.reason}</span>`:''}</div>`;
+  });
+  inner+=`</div>`;
+  // per-stage inline notes (contextual warnings)
+  const noteHtml=stageNote(stage.key,S,opts);
+  if(noteHtml)inner+=noteHtml;
+  // column planner injected after encoding stage
+  card.innerHTML=inner;
+  configEl.appendChild(card);
+  if(stage.key==='encoding'&&stage.show(S))configEl.appendChild(columnPlanner());
+ });
+ bindOpts();
+ renderSummary();
+}
+function stageNote(key,S,opts){
+ // surface the single most relevant note among selected/available options
+ if(key==='metrics'&&S.task==='clfb'&&S.balance==='imb')
+  return `<div class="note bad">⚠ Accuracy is disabled/flagged — with rare positives it hides failure. Lead with PR-AUC + recall.</div>`;
+ if(key==='scaling'&&mdlScale(S)==='no')
+  return `<div class="note">✓ Your model is tree-based → scaling is off by design. Not a limitation, it's correct.</div>`;
+ if(key==='encoding'){
+  const anyOrdinalRisk=(mdlFam(S)==='linear'||mdlFam(S)==='distance');
+  if(anyOrdinalRisk)return `<div class="note warn">⚠ For a ${mdlFam(S)} model, use One-Hot for nominal columns. Ordinal/Label codes invent a false order and distort the model.</div>`;
+  return `<div class="note">✓ Tree model → Label/Ordinal encoding is efficient and safe; One-Hot optional.</div>`;
+ }
+ if(key==='split'&&S.time==='yes')
+  return `<div class="note warn">⚠ Time matters → only the time-based split is valid. Random/stratified would leak the future.</div>`;
+ return null;
+}
+
+/* ============ COLUMN PLANNER ============ */
+function columnPlanner(){
+ const box=document.createElement('div');box.className='stage';
+ box.innerHTML=`<div class="sh"><span class="sn">STAGE 10·b</span><h3>Column planner</h3></div>
+  <div class="sub">Add your real columns. BLUEPRINT assigns a concrete transform to each — this is the "object → numeric" detail your exploration was missing.</div>
+  <div class="colp"><table class="coltable"><thead><tr>
+   <th style="width:26%">Column name</th><th style="width:22%">Kind</th><th style="width:16%">Cardinality</th><th style="width:32%">→ Recommended transform</th><th></th>
+  </tr><tbody id="colrows"></tbody></table>
+  <button class="addcol" id="addColBtn">+ add column</button></div>`;
+ setTimeout(()=>{drawColRows();document.getElementById('addColBtn').onclick=()=>{S.columns.push({name:'',kind:'num',card:'low'});drawColRows();};},0);
+ return box;
+}
+function colTransform(c,S){
+ const fam=mdlFam(S)||'linear';const tree=fam==='tree';
+ switch(c.kind){
+  case 'num': return mdlScale(S)==='no'?['Leave as-is','trees are scale-invariant']:['Impute (median) → Scale (Standard)','linear/distance model needs comparable scales'];
+  case 'catN': return c.card==='high'?(tree?['Label / Target encoding','high-cardinality; tree handles integer codes; target = fit on train fold']:['Target / Binary encoding','high-cardinality nominal; one-hot would explode columns']):(tree?['Label encoding','low-cardinality; tree-safe integer codes']:['One-Hot encoding','low-cardinality nominal; no false order']);
+  case 'catO': return ['Ordinal encoding','genuinely ordered — map to ranked integers'];
+  case 'dt':  return ['Extract parts','year / month / dayofweek / is_weekend, then drop raw datetime'];
+  case 'txt': return ['TF-IDF (→ embeddings if needed)','fit vectoriser on train fold only'];
+  case 'bool':return ['Cast to 0/1','already binary'];
+  case 'id':  return ['Drop from features','identifiers leak / add no signal'];
+  default:return ['—',''];
+ }
+}
+function drawColRows(){
+ const tb=document.getElementById('colrows');if(!tb)return;
+ tb.innerHTML=S.columns.map((c,i)=>{
+  const [t,why]=colTransform(c,S);
+  return `<tr>
+   <td><input data-i="${i}" data-f="name" placeholder="e.g. contract_type" value="${c.name.replace(/"/g,'&quot;')}"></td>
+   <td><select data-i="${i}" data-f="kind">
+     <option value="num"${c.kind==='num'?' selected':''}>Numeric</option>
+     <option value="catN"${c.kind==='catN'?' selected':''}>Categorical (nominal)</option>
+     <option value="catO"${c.kind==='catO'?' selected':''}>Categorical (ordinal)</option>
+     <option value="dt"${c.kind==='dt'?' selected':''}>Datetime</option>
+     <option value="txt"${c.kind==='txt'?' selected':''}>Text</option>
+     <option value="bool"${c.kind==='bool'?' selected':''}>Boolean</option>
+     <option value="id"${c.kind==='id'?' selected':''}>ID / key</option></select></td>
+   <td><select data-i="${i}" data-f="card"${['catN'].includes(c.kind)?'':' disabled'}>
+     <option value="low"${c.card==='low'?' selected':''}>Low (&lt;15)</option>
+     <option value="high"${c.card==='high'?' selected':''}>High (15+)</option></select></td>
+   <td class="rec-cell">${t}<small>${why}</small></td>
+   <td><button class="xbtn" data-del="${i}">×</button></td></tr>`;
+ }).join('')||`<tr><td colspan="5" style="color:var(--dim);font-family:var(--mono);font-size:.76rem">no columns yet — click “add column”.</td></tr>`;
+ tb.querySelectorAll('input').forEach(el=>el.oninput=e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;S.columns[i][f]=e.target.value;save();});
+ tb.querySelectorAll('select').forEach(el=>el.onchange=e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;S.columns[i][f]=e.target.value;save();
+   // update only this row's recommendation + cardinality-enable, avoid full redraw race
+   const row=e.target.closest('tr');const c=S.columns[i];const [t,why]=colTransform(c,S);
+   row.querySelector('.rec-cell').innerHTML=`${t}<small>${why}</small>`;
+   const cardSel=row.querySelector('select[data-f="card"]');if(cardSel)cardSel.disabled=(c.kind!=='catN');});
+ tb.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{S.columns.splice(+e.target.dataset.del,1);drawColRows();});
+}
+
+/* ============ INTERACTION ============ */
+function bindOpts(){
+ configEl.querySelectorAll('.opt').forEach(el=>{
+  if(el.classList.contains('dis'))return;
+  el.onclick=()=>{
+   const k=el.dataset.k,id=el.dataset.id,multi=el.dataset.multi==='true';
+   if(multi){const arr=S[k];const idx=arr.indexOf(id);idx>=0?arr.splice(idx,1):arr.push(id);}
+   else{S[k]=S[k]===id?null:id;}
+   // cascade resets: if a parent choice changes, clear dependents that may no longer be valid
+   if(k==='objective'){S.task=null;resetDeep();}
+   if(k==='task'){resetDeep();}
+   if(k==='model'){S.encoding=[];S.scaling=null;S.metrics=[];}
+   render();
+  };
+ });
+}
+function resetDeep(){S.model=null;S.encoding=[];S.scaling=null;S.missStrat=[];S.split=null;S.metrics=[];}
+
+/* ============ SUMMARY + PROGRESS ============ */
+const LABELS={objective:'Objective',task:'Task',model:'Model',balance:'Balance',scaling:'Scaling',split:'Split',priority:'Priority'};
+function nameOf(k,v){
+ if(k==='model')return MODELS[v]?MODELS[v].n:v;
+ const stage=CFG.find(c=>c.key==='objective'||c.key===k);
+ const map={sup:'Supervised ML',unsup:'Unsupervised ML',analytics:'Data Analytics',inf:'Inference',api:'API/Deploy',
+  reg:'Regression',clfb:'Binary classification',clfm:'Multiclass',clu:'Clustering',dim:'Dim. reduction',eda:'Exploratory',serve:'Serve model',
+  bal:'Balanced',imb:'Imbalanced',unk:'Unknown',standard:'StandardScaler',minmax:'MinMax',robust:'Robust',none:'None',
+  strat:'Stratified',random:'Random',time:'Time-based',cv:'+CV',acc:'Accuracy',exp:'Explainability',fast:'Speed',scale:'Scale/cost'};
+ return map[v]||v;
+}
+function renderSummary(){
+ const rows=[['objective',S.objective],['task',S.task],['model',S.model],['balance',S.balance],['scaling',S.scaling],['split',S.split],['priority',S.priority]];
+ document.getElementById('summary').innerHTML=rows.map(([k,v])=>
+  `<div class="sumrow"><b>${LABELS[k]}</b><span class="${v?'':'none'}">${v?nameOf(k,v):'—'}</span></div>`).join('');
+ const need=['objective','task'];const have=need.filter(k=>S[k]).length;
+ const total=[S.objective,S.task,S.model||['eda','serve','inf'].includes(S.task),S.metrics.length||['serve'].includes(S.task),S.priority].filter(Boolean).length;
+ document.getElementById('progbar').style.width=Math.min(100,total/5*100)+'%';
+ const ready=S.objective&&S.task;
+ document.getElementById('buildBtn').disabled=!ready;
+ // dots
+ const dots=CFG.filter(c=>!c.show||c.show(S)).length;
+ const done=CFG.filter(c=>{if(c.show&&!c.show(S))return false;const v=S[c.key];return c.multi?v.length:!!v;}).length;
+ let dhtml='';for(let i=0;i<Math.min(dots,10);i++)dhtml+=`<span class="dot ${i<done?'done':''}"></span>`;
+ document.getElementById('dots').innerHTML=dhtml;
+}
+/* ============ PLAN GENERATION ============ */
+const PHASE_COLORS={frame:'#45d3c2',prep:'#6aa6ff',wall:'#b892ff',build:'#f2b441',eval:'#ff8fb3',ship:'#7fd47f'};
+function L(k,v){return nameOf(k,v);}
+function buildPlan(){
+ const steps=[];const t=S.task;const isML=['reg','clfb','clfm','clu','dim'].includes(t);
+ const modelName=S.model?MODELS[S.model].n:'(none chosen)';
+ // 00 Frame
+ steps.push({p:'frame',n:'00',title:'Frame the problem',crit:true,
+  body:`Objective: <b>${L('objective',S.objective)||'—'}</b> · Task: <b>${L('task',t)}</b>.`,
+  points:[`Write the goal in one sentence and define what one row represents.`,
+   S.metrics.length?`Commit now to your metric(s): <b>${S.metrics.map(m=>metricName(m)).join(', ')}</b> — chosen before modelling so results can't be rationalised.`:`Choose a metric before modelling.`],
+  why:'Every later choice (model, split, metric) is decided by the question.'});
+ // 01 Load
+ steps.push({p:'frame',n:'01',title:'Load & inspect',
+  body:`Read the data and check its raw shape before anything else.`,
+  points:[`<code>df.shape</code>, <code>df.head()</code>, <code>df.info()</code>, <code>df.describe(include="all")</code>.`,
+   `Fix dtypes immediately: datetimes → datetime, IDs → string.${S.dtypes.includes('id')?' You flagged ID columns — keep them out of features.':''}`],
+  mist:['Assuming numeric-looking IDs/zips are numbers.']});
+ // 02 Explore
+ const edaPts=[`Plot the target distribution FIRST${(t==='clfb'||t==='clfm')?` — measure class balance (${L('balance',S.balance)||'check it'}).`:'.'}`,
+  `Each feature vs target (boxplots / group means / correlation).`];
+ if(S.dtypes.includes('cat'))edaPts.push('For each categorical: value_counts + cardinality (feeds the encoding plan).');
+ if(S.dtypes.includes('dt'))edaPts.push('Plot the target over time; check seasonality/trend.');
+ steps.push({p:'frame',n:'02',title:'Explore (EDA — read-only)',body:`Understand before you touch. This stage never modifies data.`,points:edaPts,
+  why:'Hypotheses, feature ideas, and the encoding/scaling plan all come from looking.'});
+ // 03 Column plan (the deep part)
+ if(S.columns.length){
+  const rows=S.columns.filter(c=>c.name.trim()).map(c=>{const [tr,why]=colTransform(c,S);return `<li><code>${c.name}</code> <span style="color:var(--dim)">(${kindName(c.kind)})</span> → <b>${tr}</b> <span class="why">— ${why}</span></li>`;}).join('');
+  steps.push({p:'prep',n:'03',title:'Column-by-column transform map',crit:true,
+   body:`Concrete "object → numeric" plan for your ${S.columns.filter(c=>c.name.trim()).length} column(s):`,
+   raw:`<ul>${rows||'<li>(add columns in the planner)</li>'}</ul>`,
+   why:'This is the exploration detail most plans skip — every column gets an explicit, model-appropriate transform.'});
+ } else {
+  steps.push({p:'prep',n:'03',title:'Column-by-column transform map',
+   body:`Assign each column a transform (use the Column Planner to make this concrete):`,
+   points:[ S.dtypes.includes('num')?`Numeric → ${mdlScale(S)==='no'?'leave as-is (tree model)':'median impute + scaling'}.`:null,
+     S.dtypes.includes('cat')?`Categorical → ${encodingSummary(S)}.`:null,
+     S.dtypes.includes('dt')?'Datetime → extract year/month/dayofweek, drop raw.':null,
+     S.dtypes.includes('txt')?'Text → TF-IDF (fit on train fold only).':null,
+     S.dtypes.includes('bool')?'Boolean → cast to 0/1.':null,
+     S.dtypes.includes('id')?'IDs → drop from features.':null].filter(Boolean)});
+ }
+ // 04 Clean
+ if(S.missing==='some'||S.missing==='lots'){
+  steps.push({p:'prep',n:'04',title:'Clean & handle missing',
+   body:`Missing values: <b>${L('missing',S.missing)}</b>. Decide the strategy now, apply it AFTER the split.`,
+   points:[ S.missStrat.length?`Strategy: ${S.missStrat.map(m=>missName(m)).join(', ')}.`:'Pick a missing-value strategy above.',
+    'Drop exact duplicates; cap or investigate impossible values.'],
+   mist:['Imputing with statistics of the FULL dataset (leakage) — impute inside the pipeline.']});
+ } else {
+  steps.push({p:'prep',n:'04',title:'Clean',body:`Missingness is minimal. Still: drop duplicates, fix impossible values.`});
+ }
+ // 05 Feature engineering
+ steps.push({p:'prep',n:'05',title:'Feature engineering',
+  body:`Create features that encode domain logic.`,
+  points:[S.dtypes.includes('dt')?'Date parts, recency, gaps.':'Ratios / aggregates from numeric columns.',
+   S.width==='wide'?'Width >100 — consider selection/regularisation to control dimensionality.':'Collapse rare categories into "Other".'],
+  mist:['Building a feature from the target, then predicting the target (leakage).']});
+ // 06 Split (ML supervised)
+ if(['reg','clfb','clfm'].includes(t)){
+  steps.push({p:'wall',n:'06',title:'⛔ Split — the wall',crit:true,
+   body:`Strategy: <b>${S.split?L('split',S.split):(S.time==='yes'?'Time-based':'Stratified/Random')}</b>. From here, the test set is sealed until evaluation.`,
+   points:[ S.time==='yes'?'Time-based: train on the past, test on the most recent slice. Never shuffle.':(t==='reg'?'Random 80/20, random_state set.':'Stratified 80/20 to preserve class ratio.'),
+    S.rows==='s'?'Small data → use K-fold cross-validation; a single split is too noisy.':'Use 5-fold CV on train for tuning.'],
+   why:'Fitting any transform before the split leaks test information and every later metric becomes fiction.'});
+ }
+ // 07 Preprocess pipeline
+ if(isML){
+  steps.push({p:'wall',n:'07',title:'Preprocess in one pipeline',crit:true,
+   body:`Wire impute → encode → scale into a single Pipeline fitted on train only.`,
+   points:[ S.dtypes.includes('cat')?`Encode: ${encodingSummary(S)}.`:'No categoricals to encode.',
+    `Scale: <b>${S.scaling?L('scaling',S.scaling):(mdlScale(S)==='no'?'None (tree model)':'StandardScaler')}</b>.`,
+    'One Pipeline object = preprocessing + model → reproducible, leak-proof, deployable.'],
+   mist:['Transforming train and test separately by hand.']});
+ }
+ // 08 Baseline + model
+ if(isML){
+  steps.push({p:'build',n:'08',title:'Baseline first, then your model',crit:true,
+   body:`Establish the floor, then climb to <b>${modelName}</b>.`,
+   points:[ t==='clu'?'Try k via elbow + silhouette; scale first.':`Dummy${t==='reg'?'Regressor':'Classifier'} → ${t==='reg'?'Linear Regression':'Logistic Regression'} baseline → ${modelName}.`,
+    (t==='clfb'||t==='clfm')&&S.balance==='imb'?'Imbalanced → class_weight="balanced" or SMOTE, then TUNE THE THRESHOLD.':'Tune hyperparameters with CV on train (GridSearch/RandomizedSearch).',
+    S.priority==='exp'?'Explainability priority → prefer the linear model unless a complex one clearly wins.':'Compare CV scores; pick the simplest within noise of the best.'],
+   why:'A number with no baseline is meaningless.'});
+ } else if(t==='inf'){
+  steps.push({p:'build',n:'08',title:'Fit the inference model',crit:true,body:`Fit <b>${modelName}</b> and read the full summary.`,
+   points:['Check assumptions: linearity, residual normality, homoscedasticity, independence, multicollinearity (VIF).','Report coefficients with signs, magnitudes, and confidence intervals.'],
+   mist:['Reading p-values without checking assumptions; claiming causation from observational data.']});
+ } else if(t==='eda'){
+  steps.push({p:'build',n:'08',title:'Analyse & segment',body:'Aggregate, segment, and quantify the pattern behind the question.',points:['Cohorts / groups / time trends.','Always segment before concluding (watch Simpson\'s paradox).']});
+ } else if(t==='serve'){
+  steps.push({p:'build',n:'08',title:'Wrap the model',body:'Load the trained pipeline and expose it.',points:['Validate inputs; return predictions + version.','Never hardcode secrets; use environment variables.']});
+ }
+ // 09 Evaluate
+ if(['reg','clfb','clfm','clu','inf'].includes(t)){
+  steps.push({p:'eval',n:'09',title:'Evaluate',crit:isML,
+   body:isML?`Run the ONE chosen model on the sealed test set.`:'Assess results against your committed metrics.',
+   points:[ S.metrics.length?`Metric(s): <b>${S.metrics.map(m=>metricName(m)).join(', ')}</b>${isML?' vs the baseline.':'.'}`:'Report your committed metric(s) vs baseline.',
+    t==='clfb'||t==='clfm'?'Confusion matrix + ROC/PR curve.':t==='reg'?'Residual plot + predicted-vs-actual.':t==='clu'?'Silhouette + visualise clusters (PCA 2D).':'p-values, CIs, effect sizes.'],
+   mist:isML?['Going back to tune after seeing test scores (leaks the test set).',(S.balance==='imb'?'Reporting accuracy on imbalanced data.':null)].filter(Boolean):[]});
+ }
+ // 10 Interpret
+ if(isML||t==='inf'){
+  steps.push({p:'eval',n:'10',title:'Interpret & sanity-check',
+   body:'Explain what drove predictions and where it fails.',
+   points:[ (S.priority==='exp'||t==='inf')?'Coefficients with signs, tied to domain.':'Feature importance / SHAP; error analysis on wrong rows.',
+    'Sanity-check top features — a suspiciously strong one is often leakage.']});
+ }
+ // 11 Deploy
+ if(S.deploy.length){
+  steps.push({p:'ship',n:'11',title:'Deploy / operationalise',
+   body:`Targets: <b>${S.deploy.map(d=>deployName(d)).join(', ')}</b>.`,
+   points:[ S.deploy.includes('api')?'FastAPI endpoint: validate inputs, load the pipeline, version the model, env-var secrets.':null,
+    S.deploy.includes('dash')?'Dashboard: lead with the headline number + one clear chart.':null,
+    S.deploy.includes('batch')?'Scheduled batch job: idempotent, logged, alert on failure.':null,
+    S.deploy.includes('monitor')?'Monitor data/concept/prediction drift; define a retraining trigger.':null].filter(Boolean)});
+ }
+ // 12 Communicate
+ steps.push({p:'ship',n:'12',title:'Communicate',
+  body:'The write-up is the product.',
+  points:['README/report: problem → approach → result vs baseline → limitations.','One chart a non-specialist understands.']});
+ return steps;
+}
+function metricName(id){for(const t in METRICS){const f=METRICS[t].find(m=>m[0]===id);if(f)return f[1];}return id;}
+function kindName(k){return {num:'numeric',catN:'categorical·nominal',catO:'categorical·ordinal',dt:'datetime',txt:'text',bool:'boolean',id:'ID'}[k]||k;}
+function missName(id){return {median:'median impute',mode:'most-frequent',flag:'missing indicator',ffill:'forward/back fill',knn:'KNN impute',dropc:'drop column'}[id]||id;}
+function deployName(id){return {notebook:'Notebook/report',dash:'Dashboard/BI',api:'REST API (FastAPI)',batch:'Batch scoring',monitor:'Monitoring'}[id]||id;}
+function encodingSummary(S){
+ if(!S.encoding.length)return mdlFam(S)==='tree'?'Label/Ordinal (tree-safe)':'One-Hot for nominal';
+ const map={onehot:'One-Hot',ordinal:'Ordinal',label:'Label',binary:'Binary',target:'Target/Mean',freq:'Frequency',hash:'Hashing'};
+ return S.encoding.map(e=>map[e]).join(' + ');
+}
+/* ============ RENDER PLAN (editable) ============ */
+let CURRENT_STEPS=[];
+function renderPlan(){
+ CURRENT_STEPS=buildPlan();
+ const dx=`${L('objective',S.objective)} · ${L('task',S.task)}${S.model?' · '+MODELS[S.model].n:''}${S.priority?' · priority: '+L('priority',S.priority):''}. Edit any step below; your edits flow into the downloads and the AI prompt.`;
+ document.getElementById('planDx').innerHTML=dx;
+ const host=document.getElementById('planSteps');
+ host.innerHTML=CURRENT_STEPS.map((s,i)=>{
+  const col=PHASE_COLORS[s.p]||'#f2b441';
+  let body=`<div class="pbody">${s.body||''}`;
+  if(s.raw)body+=s.raw;
+  if(s.points&&s.points.length)body+=`<ul>${s.points.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(s.why)body+=`<div class="why">↳ why: ${s.why}</div>`;
+  if(s.mist&&s.mist.length)body+=`<div class="mist">⚠ avoid: ${s.mist.join(' · ')}</div>`;
+  body+=`</div>`;
+  return `<div class="pstep" style="--pc:${col}">
+   <div class="psh"><span class="psn">STEP ${s.n}</span><h4>${s.title}</h4>${s.crit?'<span class="tagc crit">critical</span>':'<span class="tagc">step</span>'}</div>
+   ${body}
+   <textarea class="pedit" data-i="${i}" placeholder="✎ add your own notes / edits for this step — they'll be included in exports and the AI prompt" rows="1"></textarea>
+   <div class="editnote">editable · your notes are saved into every export</div>
+  </div>`;
+ }).join('');
+ // auto-grow textareas
+ host.querySelectorAll('.pedit').forEach(ta=>{
+  const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};
+  ta.addEventListener('input',()=>{grow();S._notes=S._notes||{};S._notes[ta.dataset.i]=ta.value;save();});
+  if(S._notes&&S._notes[ta.dataset.i]){ta.value=S._notes[ta.dataset.i];grow();}
+ });
+ document.getElementById('planWrap').style.display='block';
+ document.getElementById('planWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============ EXPORT (md / txt / prompt) ============ */
+function planToText(md){
+ const notes=S._notes||{};
+ const H=md?'# ':'';const h2=md?'## ':'';
+ let out=`${H}BLUEPRINT — Execution Plan\n\n`;
+ out+=`Objective: ${L('objective',S.objective)}\nTask: ${L('task',S.task)}\n`;
+ if(S.model)out+=`Model: ${MODELS[S.model].n}\n`;
+ if(S.metrics.length)out+=`Metric(s): ${S.metrics.map(metricName).join(', ')}\n`;
+ if(S.split)out+=`Split: ${L('split',S.split)}\n`;
+ if(S.priority)out+=`Priority: ${L('priority',S.priority)}\n`;
+ if(S.columns.filter(c=>c.name.trim()).length){
+  out+=`\n${h2}Column transform map\n`;
+  S.columns.filter(c=>c.name.trim()).forEach(c=>{const[t,why]=colTransform(c,S);out+=`- ${c.name} (${kindName(c.kind)}) -> ${t}  [${why}]\n`;});
+ }
+ out+=`\n${h2}Steps\n`;
+ CURRENT_STEPS.forEach((s,i)=>{
+  out+=`\n${md?'### ':''}${s.n}. ${s.title}${s.crit?' [CRITICAL]':''}\n`;
+  if(s.body)out+=strip(s.body)+'\n';
+  if(s.raw)out+=strip(s.raw.replace(/<\/li>/g,'\n').replace(/<li>/g,'- '))+'\n';
+  if(s.points)s.points.forEach(p=>out+='- '+strip(p)+'\n');
+  if(s.why)out+=`  why: ${strip(s.why)}\n`;
+  if(s.mist&&s.mist.length)out+=`  avoid: ${s.mist.map(strip).join('; ')}\n`;
+  if(notes[i])out+=`  NOTES: ${notes[i]}\n`;
+ });
+ return out;
+}
+function strip(h){return h.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim();}
+function download(name,text){const b=new Blob([text],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();}
+document.getElementById('expMd').onclick=()=>{download('blueprint-plan.md',planToText(true));flash('.md downloaded');};
+document.getElementById('expTxt').onclick=()=>{download('blueprint-plan.txt',planToText(false));flash('.txt downloaded');};
+document.getElementById('expPdf').onclick=()=>{flash('use the print dialog → Save as PDF');setTimeout(()=>window.print(),400);};
+
+/* ============ AI PROMPT GENERATOR ============ */
+function buildAIPrompt(){
+ const notes=S._notes||{};
+ const objN=L('objective',S.objective),taskN=L('task',S.task);
+ let p=`You are a senior data scientist / engineer. Execute the following finalized project plan step by step, producing clean, correct, well-commented code and short explanations for each step. Ask me before making any large assumption.\n\n`;
+ p+=`## Project\n- Objective: ${objN}\n- Task: ${taskN}\n`;
+ if(S.model)p+=`- Model/method: ${MODELS[S.model].n}\n`;
+ if(S.metrics.length)p+=`- Evaluation metric(s) (committed): ${S.metrics.map(metricName).join(', ')}\n`;
+ if(S.split)p+=`- Split strategy: ${L('split',S.split)}\n`;
+ if(S.scaling)p+=`- Scaling: ${L('scaling',S.scaling)}\n`;
+ if(S.dtypes.includes('cat'))p+=`- Categorical encoding: ${encodingSummary(S)}\n`;
+ if(S.priority)p+=`- Top priority: ${L('priority',S.priority)}\n`;
+ if(S.rows)p+=`- Data size: ${{s:'<1k rows',m:'1k–100k rows',l:'100k–10M rows',xl:'>10M rows'}[S.rows]}\n`;
+ const cols=S.columns.filter(c=>c.name.trim());
+ if(cols.length){p+=`\n## Column transform map (apply exactly)\n`;cols.forEach(c=>{const[t,why]=colTransform(c,S);p+=`- \`${c.name}\` (${kindName(c.kind)}) → ${t}  (${why})\n`;});}
+ p+=`\n## Rules to obey\n- Split before fitting any transform (no leakage). Fit scalers/imputers/encoders on train only.\n- Establish a baseline before the main model.\n`;
+ if((S.task==='clfb'||S.task==='clfm')&&S.balance==='imb')p+=`- This is imbalanced: do NOT use accuracy as the headline; use ${S.metrics.map(metricName).join('/')||'PR-AUC/recall'} and tune the decision threshold.\n`;
+ if(S.time==='yes')p+=`- Time-ordered data: never shuffle; use a time-based split; lag features only.\n`;
+ p+=`- Wrap preprocessing + model in a single Pipeline. Set random seeds. Touch the test set once, at the end.\n`;
+ p+=`\n## Steps to execute in order\n`;
+ CURRENT_STEPS.forEach((s,i)=>{
+  p+=`\n${s.n}. ${s.title}${s.crit?' (CRITICAL)':''}\n`;
+  if(s.body)p+=`   ${strip(s.body)}\n`;
+  if(s.points)s.points.forEach(pt=>p+=`   - ${strip(pt)}\n`);
+  if(s.raw)p+=strip(s.raw.replace(/<\/li>/g,'\n').replace(/<li>/g,'   - '))+'\n';
+  if(notes[i])p+=`   MY NOTE: ${notes[i]}\n`;
+ });
+ p+=`\n## Deliverable\nProvide the code for each step (Python unless I say otherwise), a short explanation per step, and flag any risk you notice. Start with step 00 and proceed in order.`;
+ return p;
+}
+document.getElementById('genPrompt').onclick=()=>{
+ document.getElementById('promptText').textContent=buildAIPrompt();
+ document.getElementById('promptModal').classList.add('on');
+};
+document.getElementById('copyPrompt').onclick=()=>{navigator.clipboard.writeText(buildAIPrompt()).then(()=>flash('prompt copied ✓'));};
+
+/* ============ PERSISTENCE + WIRING ============ */
+function save(){try{localStorage.setItem('blueprint',JSON.stringify(S));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('blueprint'));if(d)Object.assign(S,d);}catch(e){}}
+document.getElementById('buildBtn').onclick=()=>{save();renderPlan();};
+document.getElementById('resetBtn').onclick=()=>{Object.keys(S).forEach(k=>{if(Array.isArray(S[k]))S[k]=[];else if(k==='columns')S.columns=[];else S[k]=null;});S.columns=[];S._notes={};localStorage.removeItem('blueprint');document.getElementById('planWrap').style.display='none';render();flash('reset');};
+function flash(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1500);}
+document.getElementById('promptModal').addEventListener('click',e=>{if(e.target.id==='promptModal')e.target.classList.remove('on');});
+
+/* init */
+load();if(!S.columns)S.columns=[];render();
+</script></body></html>
